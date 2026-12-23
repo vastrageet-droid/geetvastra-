@@ -1,0 +1,431 @@
+[
+  {
+    "key": "hero",
+    "model": "soul_2",
+    "aspect_ratio": "16:9",
+    "prompt": "Interior of a luxury silk saree showroom in Kanchipuram, warm golden light from chandeliers, tall wooden shelves stacked with colourful folded Kanjivaram silk sarees, a framed gold Ganesha painting on the back wall, two Indian women seated on a cushioned sofa, one in a red silk saree with gold border and one in an emerald green silk saree with gold border, wide cinematic shot, rich and inviting."
+  },
+  {
+    "key": "drape",
+    "model": "soul_2",
+    "aspect_ratio": "16:9",
+    "prompt": "Candid fashion photo of a joyful young Indian woman twirling in a flowing plain red silk saree, pallu flying in the air, wearing headphones around her neck, against a bright blue painted wall and teal floor, motion and movement, daylight, editorial."
+  },
+  {
+    "key": "look-1",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing an ivory silk saree with a contrasting gold zari border, with a temple (gopuram) border, a rani pink silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-2",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a royal blue silk saree with a contrasting rani pink zari border, with small gold zari butta motifs all over, a rani pink silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-3",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a red silk saree with a contrasting gold zari border, richly woven with gold zari mango and peacock motifs, a navy silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-4",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a peacock teal silk saree with a contrasting gold zari border, with a temple (gopuram) border, a maroon silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-5",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a violet silk saree with a contrasting turmeric yellow zari border, with small gold zari butta motifs all over, a green silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-6",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a green silk saree with a contrasting vermilion red zari border, woven in a classic checked (kattam) pattern, a vermilion red silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-7",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a vermilion red silk saree with a contrasting gold zari border, richly woven with gold zari mango and peacock motifs, a bottle green silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "look-8",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length studio fashion photo of an Indian woman model wearing a turmeric yellow silk saree with a contrasting wine zari border, with a temple (gopuram) border, a wine silk blouse, gold temple necklace, jhumka earrings, bangles and a gold waist belt, hair in a bun with jasmine flowers. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-mango-yellow",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a mango yellow silk saree with a contrasting vermilion red zari border, with a temple (gopuram) border (Pure zari, Arani), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-koorai-check",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a green silk saree with a contrasting gold zari border, woven in a classic checked (kattam) pattern (Wedding koorai, Kanchipuram), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-murshidabad-maroon",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a maroon silk saree with a contrasting gold zari border, with small gold zari butta motifs all over (Mulberry silk, Bengal), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-monsoon",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a grey-blue silk saree with a contrasting gold zari border, with fine vertical zari stripes (Soft silk, grey-blue), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-sindoor",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a vermilion red silk saree with a contrasting gold zari border, richly woven with gold zari mango and peacock motifs (Bridal red, gold butta), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-magenta-shot",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a magenta silk saree with a contrasting gold zari border, in a plain lustrous shot-silk weave (Two-tone shot weave), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-pink-check",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a rani pink silk saree with a contrasting gold zari border, woven in a classic checked (kattam) pattern (Paalum pazhamum checks), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "silk-peacock",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Full-length fashion photo of an Indian woman model wearing a peacock teal silk saree with a contrasting gold zari border, with small gold zari butta motifs all over (Mayil kazhuthu colour), matching blouse, simple gold jewellery. Head to toe fully visible, centred, facing the camera, graceful catalogue pose. Isolated on a fully transparent background, no floor, no shadow, studio lighting, photorealistic, high detail fabric texture.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-blue-zari",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a navy silk saree with a contrasting gold zari border, with small gold zari butta motifs all over, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-ivory",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a cream silk saree with a contrasting gold zari border, with a temple (gopuram) border, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-kooduli",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a purple silk saree with a contrasting turmeric yellow zari border, woven in a classic checked (kattam) pattern, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-rani",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a rani pink silk saree with a contrasting gold zari border, with a temple (gopuram) border, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-lime",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a lime green silk saree with a contrasting vermilion red zari border, with fine vertical zari stripes, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-lavender",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a lavender silk saree with a contrasting ivory zari border, with small gold zari butta motifs all over, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-r-yellow-check",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a turmeric yellow silk saree with a contrasting vermilion red zari border, woven in a classic checked (kattam) pattern, folded lengthwise and draped over a wooden clothes hanger so the body, border and pallu hang down. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-h-rainbow",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a South Indian half saree (pattu pavadai lehenga skirt in rani pink silk with a turmeric yellow zari border, with fine vertical zari stripes, with a royal blue dupatta draped over the shoulder) on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-h-royal",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a South Indian half saree (pattu pavadai lehenga skirt in royal blue silk with a gold zari border, richly woven with gold zari mango and peacock motifs, with a rani pink dupatta draped over the shoulder) on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-h-peach",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a South Indian half saree (pattu pavadai lehenga skirt in peach silk with a gold zari border, with small gold zari butta motifs all over, with a wine dupatta draped over the shoulder) on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-h-green",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a South Indian half saree (pattu pavadai lehenga skirt in emerald green silk with a red zari border, with a temple (gopuram) border, with a gold dupatta draped over the shoulder) on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-b-green",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a full-sleeve bottle green silk saree blouse with gold zari trim on the cuffs and hem on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-b-rani",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a full-sleeve rani pink silk saree blouse with gold zari trim on the cuffs and hem on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-b-navy",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of an elbow-sleeve navy silk saree blouse with gold zari trim on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-b-red",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of an elbow-sleeve red silk saree blouse with gold zari trim on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-b-gold",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of an elbow-sleeve gold silk saree blouse with ivory zari trim on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-b-orange",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of an elbow-sleeve saffron silk saree blouse with ivory zari trim on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-d-crimson",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a floor-length wine silk anarkali dress with a gold zari yoke and hem, with small gold zari butta motifs all over, on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "rack-d-teal",
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "2:3",
+    "prompt": "Ecommerce product photo of a floor-length teal silk anarkali dress with a gold zari yoke and hem, with fine vertical zari stripes, on a wooden clothes hanger. Front view, the whole hanger hook and garment visible, hanging straight, centred. Isolated on a fully transparent background, no shadow, photorealistic silk sheen.",
+    "background": "transparent",
+    "output_format": "png",
+    "quality": "medium"
+  },
+  {
+    "key": "muse-m1",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a gold silk saree with a contrasting wine zari border, richly woven with gold zari mango and peacock motifs (Gold tissue with temple border), elegant pose, in a sunlit Chettinad mansion courtyard with pillars, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m2",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing an indigo silk saree with a contrasting ivory zari border, with small gold zari butta motifs all over (Indigo with silver zari), elegant pose, against a pastel blue wall in an old Pondicherry street, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m3",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a maroon silk saree with a contrasting gold zari border, with a temple (gopuram) border (Arakku red, korvai weave), elegant pose, in a stone temple corridor with carved pillars, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m4",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a wine silk saree with a contrasting gold zari border, with small gold zari butta motifs all over (Wine silk, flying birds), elegant pose, on a heritage palace balcony at golden hour, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m5",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a rani pink silk saree with a contrasting gold zari border, woven in a classic checked (kattam) pattern (Rani pink, gold checks), elegant pose, among marigold garlands at a festive home doorway, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m6",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a parrot green silk saree with a contrasting rani pink zari border, with fine vertical zari stripes (Parrot green, rani border), elegant pose, in a lush green paddy field at sunrise, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m7",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a black silk saree with a contrasting gold zari border, with small gold zari butta motifs all over (Black with gold kadhua), elegant pose, on stone steps of a temple tank at dusk with diyas, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m8",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a rust orange silk saree with a contrasting gold zari border, richly woven with gold zari mango and peacock motifs (River gold, magenta pallu), elegant pose, beside a carved brass lamp in a traditional home, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m9",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing an emerald green silk saree with a contrasting red zari border, with a temple (gopuram) border (Emerald pattu, red border), elegant pose, in a jasmine garden with soft afternoon light, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "muse-m10",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "Editorial fashion photograph of a young Indian woman wearing a grey-blue silk saree with a contrasting gold zari border, woven in a classic checked (kattam) pattern (Grey-blue, sea-salt checks), elegant pose, on Marina beach promenade in the morning breeze, natural light, shallow depth of field, full figure visible."
+  },
+  {
+    "key": "bridal-br1",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy turmeric yellow silk saree with a contrasting vermilion red zari border, richly woven with gold zari mango and peacock motifs (Turmeric gold, rani border), full bridal temple jewellery, jasmine in long braid, seated on a wooden chair in a yellow-walled traditional home, warm wedding photography, full figure visible."
+  },
+  {
+    "key": "bridal-br2",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy vermilion red silk saree with a contrasting gold zari border, with a temple (gopuram) border (Vermilion red, gold korvai), full bridal temple jewellery, jasmine in long braid, standing under a mandap decorated with banana leaves and flowers, warm wedding photography, full figure visible."
+  },
+  {
+    "key": "bridal-br3",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy rani pink silk saree with a contrasting turmeric yellow zari border, with small gold zari butta motifs all over (Bandhani dots on gajji silk), full bridal temple jewellery, jasmine in long braid, holding a brass plate with flowers at a wedding entrance, warm wedding photography, full figure visible."
+  },
+  {
+    "key": "bridal-br4",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy maroon silk saree with a contrasting gold zari border, richly woven with gold zari mango and peacock motifs (Deep maroon, double border), full bridal temple jewellery, jasmine in long braid, with her family at a Chettinad house wedding, laughing, warm wedding photography, full figure visible."
+  },
+  {
+    "key": "bridal-br5",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy bottle green silk saree with a contrasting red zari border, with a temple (gopuram) border (Bottle green, ruby border), full bridal temple jewellery, jasmine in long braid, near a carved wooden door with mango-leaf toran, warm wedding photography, full figure visible."
+  },
+  {
+    "key": "bridal-br6",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy blush pink silk saree with a contrasting cream zari border, with small gold zari butta motifs all over (Blush tissue, silver zari), full bridal temple jewellery, jasmine in long braid, in a pastel reception hall with fairy lights, warm wedding photography, full figure visible."
+  },
+  {
+    "key": "bridal-br7",
+    "model": "soul_2",
+    "aspect_ratio": "3:4",
+    "prompt": "South Indian bride wearing a heavy red silk saree with a contrasting turmeric yellow zari border, richly woven with gold zari mango and peacock motifs (Kumkum red, mango butta), full bridal temple jewellery, jasmine in long braid, beside a sacred fire with marigold decorations, warm wedding photography, full figure visible."
+  }
+]

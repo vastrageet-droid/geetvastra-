@@ -1,0 +1,11 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+.data
+
+# source frames for the hero film (the site serves the converted ones in public/frames)
+home-page-frame/
+# local editor / agent settings
+.claude/
