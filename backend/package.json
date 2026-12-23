@@ -1,0 +1,31 @@
+{
+  "name": "@gv/backend",
+  "version": "0.2.0",
+  "private": true,
+  "description": "GeetVastra API (Express): business logic, database, payments, shipping, messages, uploads.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "build": "node build.mjs",
+    "start": "node dist/server.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "@gv/db": "*",
+    "@gv/shared": "*",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.1.0",
+    "jose": "^6.3.0",
+    "postgres": "^4.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

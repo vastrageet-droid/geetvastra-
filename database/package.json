@@ -1,0 +1,29 @@
+{
+  "name": "@gv/db",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Drizzle schema, migrations and seed data. PGlite locally, Supabase / Postgres in production.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./extras": "./src/extras.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "to-supabase": "node scripts/copy-to-supabase.mjs",
+    "check": "tsx scripts/db-check.mts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "@gv/shared": "*",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15"
+  }
+}

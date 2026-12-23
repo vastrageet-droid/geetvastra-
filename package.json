@@ -1,40 +1,22 @@
 {
   "name": "geetvastra",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "workspaces": [
+    "shared",
+    "database",
+    "backend",
+    "frontend",
+    "admin"
+  ],
   "scripts": {
-    "predev": "node scripts/sync-images.mjs",
-    "dev": "next dev",
-    "prebuild": "node scripts/sync-images.mjs",
-    "build": "next build",
-    "start": "next start",
-    "images": "node scripts/sync-images.mjs",
-    "db:to-supabase": "node scripts/copy-to-supabase.mjs"
-  },
-  "dependencies": {
-    "@electric-sql/pglite": "^0.6.2",
-    "bcryptjs": "^3.0.3",
-    "drizzle-orm": "^0.45.4",
-    "firebase": "^13.4.0",
-    "framer-motion": "^15.0.1",
-    "jose": "^6.3.0",
-    "lenis": "^1.3.32",
-    "lucide-react": "^1.92.0",
-    "next": "^16.5.1",
-    "postgres": "^4.2.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "drizzle-kit": "^0.31.11",
-    "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @gv/backend && npm run build -w @gv/frontend && npm run build -w @gv/admin",
+    "start": "node scripts/start.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run generate -w @gv/db",
+    "db:to-supabase": "npm run to-supabase -w @gv/db",
+    "images": "npm run images -w @gv/frontend",
+    "gen:clients": "node scripts/gen-clients.mjs"
   }
 }

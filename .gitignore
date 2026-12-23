@@ -3,7 +3,11 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 .env*.local
+# production secrets on a server
+.env
 .data
+# API bundle (npm run build -w @gv/backend)
+dist
 
 # source frames for the hero film (the site serves the converted ones in public/frames)
 home-page-frame/
