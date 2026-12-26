@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tsx watch --clear-screen=false src/server.ts",
     "build": "node build.mjs",
+    "build:vercel": "node build-vercel.mjs",
     "start": "node dist/server.mjs",
     "typecheck": "tsc --noEmit -p ."
   },
@@ -14,6 +15,7 @@
     "@electric-sql/pglite": "^0.6.2",
     "@gv/db": "*",
     "@gv/shared": "*",
+    "@vercel/functions": "^4.0.8",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "express": "^5.1.0",

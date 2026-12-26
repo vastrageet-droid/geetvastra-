@@ -14,7 +14,8 @@ function csp(nonce: string) {
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self'${dev ? " ws: wss:" : ""}`,
+    // supabase.co: large photos and videos upload straight to storage
+    `connect-src 'self' https://*.supabase.co${dev ? " ws: wss:" : ""}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

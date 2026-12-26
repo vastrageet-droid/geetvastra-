@@ -5,8 +5,7 @@ import { Hero, IntroCurtain, Ticker } from "@/components/top";
 import { FrameHero } from "@/components/frame-hero";
 import { Lookbook, Spotlight } from "@/components/models";
 import { SiteLoader } from "@/components/loader";
-import { existsSync, readdirSync } from "node:fs";
-import path from "node:path";
+import { FILM_FRAMES } from "@gv/shared/images";
 import { MegaNav } from "@/components/store/mega-nav";
 import { getMenu } from "@/lib/menu";
 import { Footer } from "@/components/weave";
@@ -24,13 +23,6 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getHomeConfig();
   return { title: seo.title || undefined, description: seo.description || undefined, alternates: { canonical: "/" }, openGraph: { title: seo.title, description: seo.description } };
-}
-
-/** Number of film frames in public/frames/hd (0 = no film, show the classic hero). */
-function frameCount() {
-  const dir = path.join(process.cwd(), "public", "frames", "hd");
-  if (!existsSync(dir)) return 0;
-  return readdirSync(dir).filter((f) => /^f\d{3}\.webp$/.test(f)).length;
 }
 
 /** Every section's content comes from Admin → Homepage (settings.key = "home"). */
@@ -87,7 +79,7 @@ function Section({ k, h, frames }: { k: SectionKey; h: HomeData; frames: number 
 export default async function Home() {
   const [u, h, settings, cfg, menu] = await Promise.all([getUser(), getHomeData(), getSettings(), getHomeConfig(), getMenu()]);
   const ann = await getAnnouncement(cfg);
-  const frames = frameCount();
+  const frames = FILM_FRAMES;
   return (
     <>
       <PageTracker />

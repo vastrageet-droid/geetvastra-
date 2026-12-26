@@ -2,3 +2,6 @@
 export const IMG: Record<string, string> = {
 
 };
+
+/** Hero film frames in public/frames/hd (0 = no film, show the classic hero). */
+export const FILM_FRAMES: number = 375;

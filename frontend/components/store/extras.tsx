@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { ArrowRight, Camera, RotateCcw, ThumbsUp, X } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useState, useTransition } from "react";
@@ -240,7 +241,7 @@ function ReturnPhotos() {
     setErr("");
     for (const f of [...files].slice(0, 4 - urls.length)) {
       const fd = new FormData();
-      fd.append("file", f);
+      fd.append("file", await shrinkPhoto(f));
       const r = await fetch("/api/returns/photo", { method: "POST", body: fd }).catch(() => null);
       const j = r ? await r.json().catch(() => ({})) : { error: "Upload failed. Check your connection." };
       if (j.url) setUrls((u) => [...u, j.url].slice(0, 4));

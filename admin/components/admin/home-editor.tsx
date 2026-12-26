@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadFile } from "@/lib/upload";
 import { ArrowDown, ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useTransition } from "react";
 import { resetHomeBlock, saveHomeBlock } from "@/app/actions/admin";
@@ -46,13 +47,10 @@ function Media({ label, value, onChange, video }: { label: string; value: string
     if (!f) return;
     setBusy(true);
     setErr("");
-    const fd = new FormData();
-    fd.append("file", f);
-    const r = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const j = await r.json().catch(() => ({}));
+    const { url, error } = await uploadFile(f);
     setBusy(false);
-    if (r.ok && j.url) onChange(j.url);
-    else setErr(j.error ?? "Upload failed");
+    if (url) onChange(url);
+    else setErr(error ?? "Upload failed");
   }
   return (
     <div>

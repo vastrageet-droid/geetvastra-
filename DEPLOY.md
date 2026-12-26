@@ -1,6 +1,75 @@
 # Deploying GeetVastra
 
-Three apps, deployed separately:
+Three apps, deployed separately. There are two setups: **everything on Vercel** (start here) and **API on a VPS** (later).
+Moving from one to the other only changes `BACKEND_URL`; the code, database and photos stay the same.
+
+# Setup A: everything on Vercel
+
+| Vercel project | Root Directory | Public? |
+|---|---|---|
+| API | `backend` | Only answers the other two (shared key) |
+| Admin | `admin` | Through the store's `/admin` |
+| Store | `frontend` | Yes: your domain |
+
+All three run in Mumbai (`bom1`), set in each folder's `vercel.json`. Leave the framework, build and install settings as detected.
+Deploy in this order: API, admin, store. Set variables for **Production** only, so previews can't touch real data.
+
+## A1. Supabase
+
+1. Create a project in **Mumbai (ap-south-1)**.
+2. **Connect → Transaction pooler** (port `6543`): this is `DATABASE_URL`. Replace `[YOUR-PASSWORD]`. (The Session pooler
+   allows few connections and can run out on Vercel.)
+3. **Project Settings → API / API Keys**: copy the project URL and a **secret** (or `service_role`) key. The key can read and
+   change everything: it goes only into the API project, never into the store or admin.
+
+The API creates the tables and a public storage bucket named `uploads` by itself. Return photos go in the same bucket: their names are
+random, but anyone with a link can open it.
+
+To bring over the data on your PC (including its demo orders), put the **Session pooler** string (port 5432) in `.env.local` as
+`DATABASE_URL`, run `npm run db:to-supabase` **before** the API's first start, then remove it again, or local development will use the live
+database. Otherwise the API fills
+the empty database with the starter catalogue.
+
+## A2. API project (`backend`)
+
+| Name | Value |
+|---|---|
+| `BACKEND_SECRET` | the shared key (command below) |
+| `AUTH_SECRET` | another random key |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin login (used only when the database is empty) |
+| `SEED_DEMO` | `false` (otherwise an empty database gets made-up orders and customers) |
+| `DATABASE_URL` | Supabase Transaction pooler |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | from A1, for photos and videos |
+| `NEXT_PUBLIC_SITE_URL` | the store's address |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | from Firebase |
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Check `https://<api-project>.vercel.app/health`: it shows `{"ok":true}`.
+
+## A3. Admin and store
+
+Follow sections 2 and 3 below, with `BACKEND_URL` = `https://<api-project>.vercel.app`. No domain yet? Use the store's
+`https://<store-project>.vercel.app` as `NEXT_PUBLIC_SITE_URL` in all three projects, then change it and redeploy all three when
+the domain is ready.
+
+## A4. Limits of this setup
+
+- Login and form rate limits are counted per running copy of the API, so they are looser than on one server. Add Vercel
+  Firewall rules, or move the counters to Redis, before heavy traffic.
+- A request can carry at most 4.5 MB. Larger admin photos and videos therefore go from the browser straight to Supabase.
+
+## A5. Moving the API to a VPS later
+
+1. Do section 1 below with the **same** values as the API project (`BACKEND_SECRET`, `AUTH_SECRET`, `DATABASE_URL`, `SUPABASE_*`).
+2. Change `BACKEND_URL` to `https://api.yourdomain.com` in the admin and store projects and redeploy both.
+3. When it works, delete the API project on Vercel.
+
+---
+
+# Setup B: API on a VPS
 
 | App | Folder | Where | Public? |
 |---|---|---|---|
@@ -60,7 +129,7 @@ sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable   # 400
 Point the DNS `A` record for `api.geetvastra.com` at the VPS. If you use Cloudflare, either set it to "DNS only" or turn
 on Full (strict) SSL.
 
-**Keep backed up:** `backend/.data/uploads` (product photos and return photos), and `backend/.data/pglite` if you are not on Supabase.
+**Keep backed up:** `backend/.data/uploads` (product and return photos, unless `SUPABASE_URL` is set), and `backend/.data/pglite` if you are not on Supabase.
 
 **Updating:**
 

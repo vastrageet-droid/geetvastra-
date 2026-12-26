@@ -1,13 +1,12 @@
 import { can, getUser } from "~/lib/auth";
-import { saveUpload, sniff, TYPES } from "~/lib/uploads";
+import { badOrigin, saveUpload, sniff, TYPES } from "~/lib/uploads";
 
-/** Photo / video upload (staff with the "products" or "homepage" permission). Files are kept in .data/uploads and served from /uploads/<name>. */
+/** Photo / video upload (staff with the "products" or "homepage" permission). Files are kept in Supabase Storage or .data/uploads and served from /uploads/<name>. */
 export async function POST(req: Request) {
   const u = await getUser();
   if (!can(u, "products") && !can(u, "homepage")) return Response.json({ error: "Not allowed" }, { status: 403 });
   // only from our own admin pages (blocks cross-site form posts)
-  const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) return Response.json({ error: "Bad origin" }, { status: 403 });
+  if (badOrigin(req)) return Response.json({ error: "Bad origin" }, { status: 403 });
   const fd = await req.formData();
   const file = fd.get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file" }, { status: 400 });

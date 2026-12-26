@@ -1,6 +1,6 @@
 import { getUser } from "~/lib/auth";
 import { limited } from "~/lib/ratelimit";
-import { saveUpload, sniff } from "~/lib/uploads";
+import { badOrigin, saveUpload, sniff } from "~/lib/uploads";
 
 const IMAGES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
@@ -8,8 +8,7 @@ const IMAGES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 export async function POST(req: Request) {
   const u = await getUser();
   if (!u) return Response.json({ error: "Please log in" }, { status: 401 });
-  const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) return Response.json({ error: "Bad origin" }, { status: 403 });
+  if (badOrigin(req)) return Response.json({ error: "Bad origin" }, { status: 403 });
   if (await limited("return-photo", 12, 3600, String(u.id))) return Response.json({ error: "Too many photos. Try again later." }, { status: 429 });
   const file = (await req.formData()).get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file" }, { status: 400 });

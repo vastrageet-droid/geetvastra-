@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadFile } from "@/lib/upload";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -130,12 +131,9 @@ export function ImageUploader({ initial }: { initial: string[] }) {
     setBusy(true);
     setErr("");
     for (const f of Array.from(files).slice(0, 8 - imgs.length)) {
-      const fd = new FormData();
-      fd.append("file", f);
-      const r = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.url) setImgs((x) => [...x, j.url]);
-      else setErr(j.error ?? "Upload failed");
+      const { url, error } = await uploadFile(f);
+      if (url) setImgs((x) => [...x, url]);
+      else setErr(error ?? "Upload failed");
     }
     setBusy(false);
   }
