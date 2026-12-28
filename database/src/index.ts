@@ -27,7 +27,9 @@ async function connect(): Promise<DB> {
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
     // Supabase needs TLS; prepare:false works with both its Session (5432) and Transaction (6543) poolers
     const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-    const client = postgres(url, { max: Math.max(2, Number(process.env.DB_POOL_MAX) || 5), prepare: false, ssl: local ? false : "require", idle_timeout: 20, connect_timeout: 15 });
+    // max_pipeline 1: when every connection is busy, queries wait for a free one instead of being pipelined on a
+    // busy connection. Supabase's Transaction pooler stalls on pipelined queries, which hung pages on Vercel.
+    const client = postgres(url, { max: Math.max(2, Number(process.env.DB_POOL_MAX) || 5), max_pipeline: 1, prepare: false, ssl: local ? false : "require", idle_timeout: 20, connect_timeout: 15 });
     const pg = drizzle(client, { schema });
     db = pg as unknown as DB;
     // Several Vercel instances can start at once: the lock lets one migrate and seed while the others wait.
