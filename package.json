@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "npm run build -w @gv/backend && npm run build -w @gv/frontend && npm run build -w @gv/admin",
+    "local": "node scripts/local.mjs",
     "start": "node scripts/start.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "db:generate": "npm run generate -w @gv/db",

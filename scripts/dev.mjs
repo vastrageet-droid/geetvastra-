@@ -4,4 +4,7 @@
 //   admin  http://localhost:3002
 import { run } from "./run.mjs";
 
+// the ports above are fixed: a PORT set by whatever launched this (an editor preview) must not move the API
+delete process.env.PORT;
+
 run("dev");
