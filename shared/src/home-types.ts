@@ -1,27 +1,26 @@
 import { z } from "zod";
-import type { GarmentKind, Silk } from "./data";
 
 /* ------------------------------------------------------------------ */
 /* Homepage content, as stored in settings.key = "home"                 */
 /* ------------------------------------------------------------------ */
-export const SECTION_KEYS = ["hero", "look", "pick", "lookbook", "rack", "muses", "spotlight", "drape", "reels", "bridal", "brides", "celebs", "testimonials", "press"] as const;
+export const SECTION_KEYS = ["hero", "styles", "pick", "rack", "lookbook", "muses", "occasions", "bridal", "spotlight", "celebs", "testimonials", "brides", "press", "visit"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
 export const SECTION_LABELS: Record<SectionKey, string> = {
-  hero: "Hero — showroom banner",
-  look: "Try the Look",
-  pick: "Pick a Suit (fan cards)",
-  lookbook: "The Lookbook (model photos)",
-  rack: "The Rack",
-  muses: "Ten Muses",
-  spotlight: "On the Model (scroll story)",
-  drape: "Feel the Flow",
-  reels: "Suits in Motion (reels)",
-  bridal: "Shaadi Edit",
-  brides: "Real Brides",
-  celebs: "Celebrity Closet",
-  testimonials: "Customer love (testimonials)",
-  press: "As seen in (press)",
+  hero: "Opening film",
+  styles: "Shop by style",
+  pick: "Signature suits (carousel)",
+  rack: "The colour rail",
+  lookbook: "Lookbook photos",
+  muses: "New in (carousel)",
+  occasions: "Shop by occasion",
+  bridal: "Shaadi edit (carousel)",
+  spotlight: "Made to measure (steps)",
+  celebs: "Celebrity closet",
+  testimonials: "Customer reviews",
+  brides: "Real brides",
+  press: "Press",
+  visit: "Visit us",
 };
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Colours must be #RRGGBB");
@@ -33,7 +32,7 @@ const media = z
   .max(500)
   .refine((v) => v === "" || /^(\/uploads\/|\/images\/|https:\/\/)/.test(v), "Media must be an upload, /images/… or https:// URL");
 
-const heading = { eyebrow: txt(), pre: txt(60), word: txt(60), sub: txt(240) };
+const heading = { eyebrow: txt(), pre: txt(120), word: txt(60), sub: txt(240) };
 /** Links may be site paths, anchors, https, mailto: or tel: — never javascript: */
 const href = z
   .string()
@@ -42,7 +41,8 @@ const href = z
   .refine((v) => /^(\/(?![\/\\])|#|https:\/\/|mailto:|tel:)/.test(v), "Links must start with /, #, https://, mailto: or tel:");
 const link = z.object({ label: txt(60).min(1, "Every link needs a label"), href });
 
-export const DEFAULT_MARQUEE = ["Every thread an offering", "Woven by hand", "Worn in devotion"];
+/** A row of a product section: which product, and optionally a different photo for the homepage. */
+const picks = (max: number) => z.array(z.object({ key: txt(40), slug, image: media })).min(1).max(max);
 
 export const HomeSchema = z.object({
   layout: z
@@ -50,52 +50,33 @@ export const HomeSchema = z.object({
     .min(1)
     .max(SECTION_KEYS.length)
     .refine((l) => new Set(l.map((x) => x.key)).size === l.length, "Each section can appear once"),
-  intro: z.object({ enabled: z.boolean() }),
-  ticker: z.object({ enabled: z.boolean(), items: z.array(txt(80).min(1)).min(1).max(20) }),
   hero: z.object({
-    eyebrow: txt(),
-    title: txt(80),
-    highlight: txt(60),
-    aside: txt(120),
-    asideSub: txt(160),
+    title: txt(120).min(1, "Add a headline"),
+    sub: txt(200),
     cta1Label: txt(40),
     cta1Href: txt(200),
     cta2Label: txt(40),
     cta2Href: txt(200),
+    /** Shown instead of the showroom film when set. */
     image: media,
   }),
-  look: z.object({
-    ...heading,
-    looks: z
-      .array(
-        z.object({
-          key: txt(40),
-          slug,
-          blouse: hex,
-          skin: z.number().int().min(0).max(4),
-          image: media,
-          pieces: z.array(z.object({ slug, x: z.number().min(0).max(100), y: z.number().min(0).max(100) })).min(1).max(8),
-        }),
-      )
-      .min(1)
-      .max(12),
-  }),
-  pick: z.object({ ...heading, items: z.array(z.object({ key: txt(40), slug, card: hex, image: media })).min(1).max(16) }),
-  rack: z.object({ ...heading, items: z.array(z.object({ key: txt(40), slug, image: media })).min(1).max(40) }),
-  /** Editorial grid of model photos. Hidden while empty. */
+  /** Tiles come from the live categories. */
+  styles: z.object(heading),
+  pick: z.object({ ...heading, items: picks(16) }),
+  rack: z.object({ ...heading, items: picks(40) }),
+  /** Large model photos. Hidden while empty. */
   lookbook: z.object({
     ...heading,
     items: z.array(z.object({ key: txt(40), image: media.refine((v) => v !== "", "Add a photo"), title: txt(60).min(1, "Every photo needs a title"), caption: txt(120), slug: z.string().trim().max(120) })).max(8),
   }),
-  /** Pinned photo that changes as the story scrolls. Hidden while empty. */
-  spotlight: z.object({
-    ...heading,
-    items: z.array(z.object({ key: txt(40), image: media.refine((v) => v !== "", "Add a photo"), title: txt(60).min(1, "Every step needs a title"), text: txt(280), slug: z.string().trim().max(120) })).max(5),
-  }),
-  muses: z.object({ ...heading, marquee: z.array(txt(80).min(1)).max(8).default(DEFAULT_MARQUEE), items: z.array(z.object({ key: txt(40), slug, bg: hex, tag: txt(40), image: media })).min(1).max(16) }),
-  drape: z.object({ ...heading, video: media, image: media, cta: txt(60), items: z.array(z.object({ key: txt(40), slug, image: media })).min(1).max(6) }),
-  reels: z.object({ ...heading, items: z.array(z.object({ key: txt(40), slug, desc: txt(240), from: hex, to: hex, image: media })).min(1).max(12) }),
-  bridal: z.object({ ...heading, cta: txt(60), items: z.array(z.object({ key: txt(40), slug, bg: hex, image: media })).min(1).max(12) }),
+  muses: z.object({ ...heading, items: picks(16) }),
+  /** Links come from the occasions set on live products. */
+  occasions: z.object(heading),
+  bridal: z.object({ ...heading, cta: txt(60), items: picks(12) }),
+  /** How made-to-measure works, as numbered steps. Hidden while empty. */
+  spotlight: z.object({ ...heading, items: z.array(z.object({ key: txt(40), title: txt(60).min(1, "Every step needs a title"), text: txt(280) })).max(5) }),
+  /** Showroom photo with the stores from Admin → Stores. */
+  visit: z.object({ ...heading, image: media }),
   /** Customer quotes: approved 4–5 star reviews and/or hand-picked quotes (with the customer's permission). */
   testimonials: z.object({
     ...heading,
@@ -133,30 +114,44 @@ export type HomeBlock = Exclude<keyof HomeConfig, never>;
 /* ------------------------------------------------------------------ */
 export type Heading = { eyebrow: string; pre: string; word: string; sub: string };
 
-/** A silk resolved from the catalogue. `id` is the stable item key (used for photo keys); `slug` is the product. */
-export type HSilk = Silk & { slug: string; kind: GarmentKind | "jewellery"; stock: number };
-
-export type HLookPiece = { slug: string; name: string; kind: string; price: number; color: string; x: number; y: number };
-export type HLook = { id: string; slug: string; name: string; silk: HSilk; blouse: string; skin: string; image?: string; pieces: HLookPiece[] };
+/** A product resolved from the catalogue, with what a product card needs. `key` is the row's own key. */
+export type HCard = {
+  key: string;
+  id: number;
+  slug: string;
+  name: string;
+  line: string;
+  kind: string;
+  pattern: string;
+  colors: { body: string; border: string; accent: string };
+  images: string[];
+  price: number;
+  mrp: number | null;
+  stock: number;
+  occasion: string;
+  sizes: string[];
+  madeToOrder: boolean;
+  rating: number;
+  reviewCount: number;
+};
+export type HStore = { id: number; name: string; address: string; city: string; phone: string; hours: string; mapUrl: string };
 
 export type HomeData = {
   order: SectionKey[];
-  intro: boolean;
-  ticker: string[] | null;
-  hero: HomeConfig["hero"] & { looks: HLook[] };
-  look: Heading & { looks: HLook[] };
-  pick: Heading & { items: (HSilk & { card: string })[] };
-  rack: Heading & { items: HSilk[] };
+  hero: HomeConfig["hero"];
+  styles: Heading & { items: { slug: string; name: string; product: HCard }[] };
+  pick: Heading & { items: HCard[] };
+  rack: Heading & { items: HCard[] };
   lookbook: Heading & { items: (HomeConfig["lookbook"]["items"][number] & { product?: HLink })[] };
-  spotlight: Heading & { items: (HomeConfig["spotlight"]["items"][number] & { product?: HLink })[] };
-  muses: Heading & { marquee: string[]; items: (HSilk & { bg: string; tag: string })[] };
-  drape: Heading & { video: string; image: string; cta: string; items: HSilk[] };
-  reels: Heading & { items: (HSilk & { desc: string; scene: [string, string] })[] };
-  bridal: Heading & { cta: string; items: (HSilk & { bg: string })[] };
+  muses: Heading & { items: HCard[] };
+  occasions: Heading & { items: { name: string; product: HCard }[] };
+  bridal: Heading & { cta: string; items: HCard[] };
+  spotlight: HomeConfig["spotlight"];
   testimonials: Heading & { items: HQuote[] };
-  press: Heading & { items: HomeConfig["press"]["items"] };
+  press: HomeConfig["press"];
   celebs: Heading & { items: (HomeConfig["celebs"]["items"][number] & { product?: HLink })[] };
   brides: Heading & { items: (HomeConfig["brides"]["items"][number] & { product?: HLink })[] };
+  visit: HomeConfig["visit"] & { stores: HStore[] };
   footer: HomeConfig["footer"];
 };
 

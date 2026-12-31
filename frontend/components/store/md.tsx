@@ -8,14 +8,14 @@ function inline(text: string) {
 export function Markdown({ text }: { text: string }) {
   const blocks = text.replace(/\r\n/g, "\n").split(/\n{2,}/);
   return (
-    <div className="space-y-4 text-[17px] leading-relaxed text-[#3F2A2C]">
+    <div className="space-y-4 text-[17px] leading-relaxed text-ink">
       {blocks.map((b, i) => {
         const lines = b.split("\n").filter(Boolean);
         if (!lines.length) return null;
         if (lines[0].startsWith("## "))
           return (
             <Fragment key={i}>
-              <h2 className="pt-4 text-2xl font-bold tracking-tight text-[#2B1018]">{lines[0].slice(3)}</h2>
+              <h2 className="pt-4 text-2xl text-ink">{lines[0].slice(3)}</h2>
               {lines.length > 1 && <Markdown text={lines.slice(1).join("\n")} />}
             </Fragment>
           );

@@ -27,7 +27,7 @@ export function StatusBadge({ status, payment = false }: { status: string; payme
     return_refunded: "bg-[#F2EBE0] text-[#3F2A2C]",
     return_rejected: "bg-[#FEE2E2] text-[#991B1B]",
   };
-  return <span className={"inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize " + (c[status] ?? "bg-black/5")}>{(payment ? null : LABEL[status]) ?? status}</span>;
+  return <span className={"inline-block px-2 py-0.5 text-xs font-bold capitalize " + (c[status] ?? "bg-black/5")}>{(payment ? null : LABEL[status]) ?? status}</span>;
 }
 
 /** Order details for the customer and the admin. Data comes from the backend; the store passes its "Pay now" button in as payNow. */
@@ -43,26 +43,26 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
             <p className="text-lg font-bold">Order {o.number}</p>
             <StatusBadge status={o.status} />
           </div>
-          <p className="text-xs text-[#6E5C57]">Placed {o.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
+          <p className="text-xs text-[#765F67]">Placed {o.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
           {!stopped ? (
             <ol className="mt-6 grid grid-cols-5 gap-1">
               {STEPS.map((s, i) => (
                 <li key={s} className="text-center">
                   <div className={"mx-auto h-1.5 rounded-full " + (i <= at ? "bg-[#5A1A2B]" : "bg-black/10")} />
-                  <p className={"mt-2 text-[11px] font-semibold " + (i <= at ? "text-[#2B1018]" : "text-[#A2918B]")}>{LABEL[s]}</p>
+                  <p className={"mt-2 text-xs font-semibold " + (i <= at ? "text-[#35141F]" : "text-[#765F67]")}>{LABEL[s]}</p>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="mt-4 rounded-xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]">This order was {o.status}.{o.paymentStatus === "refunded" ? " Your refund has been initiated." : ""}</p>
+            <p className="mt-4 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]">This order was {o.status}.{o.paymentStatus === "refunded" ? " Your refund has been initiated." : ""}</p>
           )}
           {sh && sh.awb ? (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF6EF] px-4 py-3 text-sm" data-testid="shipment-info">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-[#F1F2F0] px-4 py-3 text-sm" data-testid="shipment-info">
               <span className="inline-flex items-center gap-2">
                 <Truck size={16} className="text-[#5A1A2B]" aria-hidden />
                 <span>
                   {sh.courier || "Courier"} · AWB <b className="font-mono">{sh.awb}</b>
-                  {sh.lastEvent && <span className="block text-xs text-[#6E5C57]">{sh.lastEvent}</span>}
+                  {sh.lastEvent && <span className="block text-xs text-[#765F67]">{sh.lastEvent}</span>}
                 </span>
               </span>
               {sh.trackingUrl && (
@@ -84,10 +84,10 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
           <ul className="divide-y divide-black/5">
             {o.items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-3 text-sm">
-                <span className="h-12 w-10 shrink-0 rounded-lg" style={{ background: i.color ?? "#ddd" }} />
+                <span className="h-12 w-10 shrink-0" style={{ background: i.color ?? "#ddd" }} />
                 <div className="flex-1">
                   <p className="font-semibold">{i.name}</p>
-                  <p className="text-xs text-[#6E5C57]">
+                  <p className="text-xs text-[#765F67]">
                     {i.variant ? `${i.variant} · ` : ""}Qty {i.qty}
                   </p>
                 </div>
@@ -101,8 +101,8 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
           <ol className="space-y-3 border-l-2 border-black/10 pl-4 text-sm">
             {[...o.events].reverse().map((e) => (
               <li key={e.id}>
-                <StatusBadge status={e.status} /> <span className="ml-1 text-xs text-[#A2918B]">{e.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
-                {e.note && <p className="mt-0.5 text-[#58423F]">{e.note}</p>}
+                <StatusBadge status={e.status} /> <span className="ml-1 text-xs text-[#765F67]">{e.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
+                {e.note && <p className="mt-0.5 text-[#5B464D]">{e.note}</p>}
               </li>
             ))}
           </ol>
@@ -111,7 +111,7 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
       <div className="space-y-4">
         <div className="card text-sm">
           <p className="mb-2 font-bold">Payment</p>
-          <div className="space-y-1 text-[#58423F]">
+          <div className="space-y-1 text-[#5B464D]">
             <div className="flex justify-between"><span>Subtotal</span><span>{inr(o.subtotal)}</span></div>
             {o.discount > 0 && <div className="flex justify-between text-[#15803D]"><span>Discount {o.couponCode ? `(${o.couponCode})` : ""}</span><span>−{inr(o.discount)}</span></div>}
             {o.tierDiscount > 0 && <div className="flex justify-between text-[#15803D]"><span>Order offer</span><span>−{inr(o.tierDiscount)}</span></div>}
@@ -126,7 +126,7 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
             <StatusBadge status={o.paymentStatus} payment />
           </p>
           {unpaid && (
-            <div className="mt-3 rounded-xl bg-[#FBF4E6] p-3 text-xs text-[#92400E]">
+            <div className="mt-3 bg-[#FBF4E6] p-3 text-xs text-[#92400E]">
               Your payment isn&apos;t complete yet. We&apos;ll start stitching once it is received.
               {payNow}
             </div>
@@ -135,19 +135,19 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
         <div className="card text-sm">
           <p className="mb-2 font-bold">Delivering to</p>
           <p className="font-semibold">{o.address.name}</p>
-          <p className="text-[#58423F]">
+          <p className="text-[#5B464D]">
             {o.address.line1}
             {o.address.line2 ? `, ${o.address.line2}` : ""}
             <br />
             {o.address.city}, {o.address.state} {o.address.pincode}
           </p>
-          <p className="mt-1 text-[#58423F]">{o.address.phone}</p>
-          {o.email && <p className="text-[#58423F]">{o.email}</p>}
+          <p className="mt-1 text-[#5B464D]">{o.address.phone}</p>
+          {o.email && <p className="text-[#5B464D]">{o.email}</p>}
         </div>
         {o.giftWrap && (
           <div className="card text-sm">
             <p className="mb-1 flex items-center gap-1.5 font-bold"><Gift size={15} aria-hidden /> Gift wrapped</p>
-            <p className="text-[#58423F]">{o.giftMessage ? <>Card message: “{o.giftMessage}”</> : "No card message"}</p>
+            <p className="text-[#5B464D]">{o.giftMessage ? <>Card message: “{o.giftMessage}”</> : "No card message"}</p>
           </div>
         )}
       </div>

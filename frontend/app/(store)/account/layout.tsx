@@ -16,23 +16,23 @@ export default async function AccountLayout({ children }: { children: React.Reac
   ];
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-5xl">
-        Namaste, <span className="grad">{u.name ? u.name.split(" ")[0] : "ji"}</span>
+      <h1 className="mt-6 text-[2rem] md:text-[2.75rem]">
+        Namaste, {u.name ? u.name.split(" ")[0] : "ji"}
       </h1>
       <div className="mt-8 grid gap-8 md:grid-cols-[220px_1fr]">
         <nav className="card h-fit !p-3">
           {links.map(([href, label]) => (
-            <Link key={href} href={href} className="block rounded-xl px-4 py-2.5 text-sm font-medium hover:bg-[#F5ECE8]">
+            <Link key={href} href={href} className="block px-4 py-2.5 text-sm font-medium hover:bg-mist">
               {label}
             </Link>
           ))}
           {isStaff(u) && (
-            <a href="/admin" className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-[#5A1A2B] hover:bg-[#F5ECE8]">
+            <a href="/admin" className="block px-4 py-2.5 text-sm font-semibold text-wine hover:bg-mist">
               Admin panel <ArrowRight size={14} className="inline-block -mt-0.5" aria-hidden />
             </a>
           )}
           <form action={logout}>
-            <button className="w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#6E5C57] hover:bg-black/5">Log out</button>
+            <button className="w-full px-4 py-2.5 text-left text-sm font-medium text-soft hover:bg-mist">Log out</button>
           </form>
         </nav>
         <div>{children}</div>

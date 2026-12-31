@@ -9,8 +9,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const [{ user: u, addresses }, sp] = await Promise.all([checkout(), searchParams]);
   return (
     <>
-      <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-5xl">
-        Secure <span className="grad">checkout</span>
+      <h1 className="mt-6 text-[2rem] md:text-[2.75rem]">
+        Secure checkout
       </h1>
       <CheckoutForm key={u?.id ?? "guest"} user={u ? { email: u.email, name: u.name, phone: u.phone ? prettyPhone(u.phone) : null } : null} otp={otpMode()} addresses={addresses} initialCoupon={sp.coupon ?? null} />
     </>

@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderView } from "@/components/store/order-view";
@@ -14,22 +14,22 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <div className="mt-6 text-center">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#DCFCE7] text-3xl text-[#15803D]">
           <Check size={32} strokeWidth={3} aria-hidden /></div>
-        <h1 className="mt-4 text-4xl font-extrabold tracking-tight">
-          Thank you, <span className="grad">{o.address.name.split(" ")[0]}</span>
+        <h1 className="mt-4 text-[2rem] md:text-[2.75rem]">
+          Thank you, {o.address.name.split(" ")[0]}
         </h1>
         {pay && o.paymentStatus !== "paid" && (
-          <p className="mx-auto mt-3 max-w-md rounded-xl bg-[#FBF4E6] px-4 py-2 text-sm text-[#92400E]" data-testid="pay-pending">
+          <p className="mx-auto mt-3 max-w-md bg-[#FBF4E6] px-4 py-2 text-sm text-[#92400E]" data-testid="pay-pending">
             {pay === "failed" ? "We could not verify your payment." : "Your order is saved but the payment was not completed."} You can pay from the order below.
           </p>
         )}
-        <p className="mt-2 text-[#6E5C57]">Your order is with our atelier. Track it anytime from My orders{o.email ? <> — updates go to {o.email}</> : null}.</p>
+        <p className="mt-2 text-soft">Your order is with our atelier. Track it anytime from My orders{o.email ? <> — updates go to {o.email}</> : null}.</p>
         <div className="mt-5 flex justify-center gap-3">
-          <Link href="/shop" className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold hover:bg-white">
+          <Link href="/shop" className="border border-line px-5 py-2.5 text-sm font-semibold hover:bg-white">
             Continue shopping
           </Link>
           {owner && (
             <Link href={`/account/orders/${o.number}`} className="btn-pink">
-              Track order <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+              Track order
             </Link>
           )}
         </div>

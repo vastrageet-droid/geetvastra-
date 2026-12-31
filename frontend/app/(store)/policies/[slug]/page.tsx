@@ -88,13 +88,13 @@ export default async function Page({ params }: P) {
     <div className="mx-auto mt-10 grid max-w-5xl gap-10 md:grid-cols-[200px_1fr]">
       <nav className="space-y-1 text-sm">
         {Object.entries(POLICIES).map(([k, v]) => (
-          <Link key={k} href={`/policies/${k}`} className={`block rounded-xl px-3 py-2 ${k === slug ? "bg-white font-semibold" : "text-[#6E5C57] hover:text-[#2B1018]"}`}>
+          <Link key={k} href={`/policies/${k}`} className={`block px-3 py-2 ${k === slug ? "border-l border-wine text-wine" : "text-soft hover:text-ink"}`}>
             {v.title}
           </Link>
         ))}
       </nav>
       <article>
-        <h1 className="text-4xl font-extrabold tracking-tight">{p.title}</h1>
+        <h1 className="text-[2rem] md:text-[2.75rem]">{p.title}</h1>
         {slug === "size-guide" && (
           <div className="mt-6">
             <SizeChart />
@@ -103,8 +103,8 @@ export default async function Page({ params }: P) {
         <div className="mt-8 space-y-6">
           {p.body.map(([h, t]) => (
             <section key={h}>
-              <h2 className="font-bold">{h}</h2>
-              <p className="mt-1 text-[#58423F]">{t}</p>
+              <h2 className="text-2xl">{h}</h2>
+              <p className="mt-1 text-soft">{t}</p>
             </section>
           ))}
         </div>

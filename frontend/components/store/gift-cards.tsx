@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Gift } from "lucide-react";
+import { Check, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { buyGiftCard, checkGiftCard, confirmGiftCardPayment } from "@/app/actions/giftcards";
@@ -23,7 +23,7 @@ export function GiftBalance() {
     >
       <div className="flex gap-2">
         <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="GV-XXXX-XXXX" className="input !py-2 font-mono" aria-label="Gift card code" data-testid="balance-code" />
-        <button disabled={pending} className="rounded-full bg-black/5 px-4 text-sm font-semibold hover:bg-black/10">
+        <button disabled={pending} className="bg-mist px-4 text-sm font-semibold hover:bg-line">
           Check
         </button>
       </div>
@@ -31,7 +31,7 @@ export function GiftBalance() {
       {r?.balance != null && (
         <p className="text-sm" data-testid="balance-result">
           Balance <b>{inr(r.balance)}</b>
-          {r.expires && <span className="text-[#6E5C57]"> · valid till {r.expires.split("-").reverse().join("/")}</span>}
+          {r.expires && <span className="text-soft"> · valid till {r.expires.split("-").reverse().join("/")}</span>}
         </p>
       )}
     </form>
@@ -53,9 +53,9 @@ export function BuyGiftCard({ loggedIn, gateway }: { loggedIn: boolean; gateway:
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#DCFCE7] text-[#15803D]">
           <Check size={28} strokeWidth={3} aria-hidden />
         </div>
-        <p className="mt-3 text-xl font-bold">Gift card sent</p>
-        <p className="mt-1 text-sm text-[#6E5C57]">
-          Code <b className="font-mono text-[#2B1018]">{done}</b> is on its way to the recipient. You&apos;ll also find it under Points &amp; gift cards in your account.
+        <p className="mt-3 text-xl font-semibold">Gift card sent</p>
+        <p className="mt-1 text-sm text-soft">
+          Code <b className="font-mono text-ink">{done}</b> is on its way to the recipient. You&apos;ll also find it under Points &amp; gift cards in your account.
         </p>
       </div>
     );
@@ -93,7 +93,7 @@ export function BuyGiftCard({ loggedIn, gateway }: { loggedIn: boolean; gateway:
         <span className="label">Amount</span>
         <div className="mt-1 grid grid-cols-4 gap-2" data-testid="gift-amounts">
           {GIFT_AMOUNTS.map((a) => (
-            <button key={a} type="button" onClick={() => (setAmount(a), setCustom(""))} className={"rounded-xl py-2.5 text-sm font-bold ring-2 " + (!custom && amount === a ? "bg-[#F5ECE8] ring-[#5A1A2B]" : "bg-[#FAF6EF] ring-transparent")}>
+            <button key={a} type="button" onClick={() => (setAmount(a), setCustom(""))} className={"py-2.5 text-sm font-semibold ring-2 " + (!custom && amount === a ? "bg-mist ring-wine" : "bg-mist ring-transparent")}>
               {inr(a)}
             </button>
           ))}
@@ -115,14 +115,14 @@ export function BuyGiftCard({ loggedIn, gateway }: { loggedIn: boolean; gateway:
         </label>
       </div>
       {err && (
-        <p className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]" role="alert">
+        <p className="bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]" role="alert">
           {err}
         </p>
       )}
       <button disabled={pending || !value} className="btn-pink w-full justify-center disabled:opacity-40" data-testid="gift-buy">
-        <Gift size={16} aria-hidden /> {pending ? "Please wait…" : loggedIn ? `Pay ${inr(value || 0)}` : "Log in to continue"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+        <Gift size={16} aria-hidden /> {pending ? "Please wait…" : loggedIn ? `Pay ${inr(value || 0)}` : "Log in to continue"}
       </button>
-      <p className="text-center text-xs text-[#A2918B]">{gateway ? "Secure payment by Razorpay." : "Test mode: no real charge."} Valid for 12 months on everything at GeetVastra. Use across several orders.</p>
+      <p className="text-center text-xs text-soft">{gateway ? "Secure payment by Razorpay." : "Test mode: no real charge."} Valid for 12 months on everything at GeetVastra. Use across several orders.</p>
     </form>
   );
 }

@@ -1,22 +1,22 @@
 "use client";
 
-import { ArrowRight, Scissors, Search, Share2, SlidersHorizontal, Star, X, Zap } from "lucide-react";
+import { Plus, Scissors, Search, Share2, SlidersHorizontal, Star, X, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { checkPincode, submitReview, subscribe, toggleWishlist } from "@/app/actions/store";
 import { localWish, onWishChange, toggleLocalWish } from "@/lib/client/wish";
-import { GarmentArt, ModelFigure } from "@/components/art";
 import { useCart } from "@/components/cart";
-import { inr, SKIN, type GarmentKind, type Pattern } from "@/lib/data";
+import { Unroll } from "@/components/reveal";
+import { inr } from "@/lib/data";
 import { track } from "@/lib/track";
 import { variantFor } from "@/lib/sizes";
 import { checkMeasures, MeasureForm, SizeChartButton, type Measurements } from "@/components/store/size";
 
 export { ProductArt, Stars, type ArtProduct } from "@gv/shared/ui/product-art";
-import { ProductArt, Stars, type ArtProduct } from "@gv/shared/ui/product-art";
+import { Cloth, ProductArt, Stars, type ArtProduct } from "@gv/shared/ui/product-art";
 
 /* ------------------------------------------------------------------ */
 /* Wishlist heart                                                        */
@@ -54,10 +54,10 @@ export function WishlistButton({ productId, initial, className = "" }: { product
           toast(r.saved ? "Saved to your wishlist" : "Removed from wishlist");
         });
       }}
-      className={"grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow backdrop-blur transition-transform hover:scale-110 " + className}
+      className={"grid h-10 w-10 place-items-center text-wine transition-opacity hover:opacity-60 " + className}
     >
-      <motion.svg key={String(saved)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-        <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.5 1.1 4.2 2.3.7-1.2 2.1-2.3 4.2-2.3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill={saved ? "#5A1A2B" : "none"} stroke={saved ? "#5A1A2B" : "#2B1018"} strokeWidth="1.8" />
+      <motion.svg key={String(saved)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+        <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.5 1.1 4.2 2.3.7-1.2 2.1-2.3 4.2-2.3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" fill={saved ? "#5A1A2B" : "none"} stroke="#5A1A2B" strokeWidth="1.5" />
       </motion.svg>
     </button>
   );
@@ -76,76 +76,77 @@ export function ProductCard({ p, wished, i = 0 }: { p: CardProduct; wished: bool
   const available = mto || p.stock > 0;
   const sizes = p.sizes ?? [];
   const quick = (variant: string | null) => add({ slug: p.slug, name: p.name, line: p.line + (variant ? ` · ${variant}` : ""), variant, price: p.price, color: p.colors.body, border: p.colors.border, image: p.images[0] ?? null });
+  // one note at most, the most useful one
+  const note = !available ? "Sold out" : !mto && p.stock <= 3 ? `Only ${p.stock} left` : !mto ? "Ready to ship" : null;
+  // hover shows the second photo, or a closer look at the work
+  const second = p.images.length !== 1 && p.kind !== "jewellery";
   return (
-    <motion.article initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.05 }} className="group">
-      <Link href={`/product/${p.slug}`} className="relative block aspect-[3/4] overflow-hidden rounded-[22px] bg-gradient-to-b from-white to-[#F1ECE6]">
-        <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
-          <ProductArt p={p} sizes="(max-width: 768px) 50vw, 25vw" />
-        </div>
-        <div className="absolute left-3 top-3 flex flex-col gap-1">
-          {off > 0 && <span className="rounded-full bg-[#5A1A2B] px-2.5 py-1 text-[10px] font-bold text-white">{off}% off</span>}
-          {!available && <span className="rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold text-white">Sold out</span>}
-          {!mto && p.stock > 0 && <span className="rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[10px] font-bold text-[#065F46]"><Zap size={10} className="inline-block -mt-0.5 fill-current" aria-hidden /> Ready to ship</span>}
-          {!mto && p.stock > 0 && p.stock <= 3 && <span className="rounded-full bg-[#D4B06A] px-2.5 py-1 text-[10px] font-bold text-[#5A1A2B]">Only {p.stock} left</span>}
-        </div>
-        <WishlistButton productId={p.id} initial={wished} className="absolute right-3 top-3" />
-        {available && picking && sizes.length > 0 ? (
-          <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 p-2 shadow-lg backdrop-blur" onClick={(e) => e.preventDefault()} data-testid="quick-sizes">
-            <p className="mb-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-[#6E5C57]">Pick a size</p>
-            <div className="flex flex-wrap justify-center gap-1">
-              {sizes.map((s) => (
-                <button
-                  key={s}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    quick("Size " + s);
-                    setPicking(false);
-                  }}
-                  className="min-w-9 rounded-full bg-[#FAF6EF] px-2 py-1 text-[11px] font-semibold hover:bg-[#2A0B14] hover:text-white"
-                >
-                  {s}
-                </button>
-              ))}
+    <article className="group relative" onMouseLeave={() => setPicking(false)}>
+      <div className="relative">
+        <Link href={`/product/${p.slug}`} className="block" aria-label={p.name} tabIndex={-1}>
+          <Unroll className="relative aspect-[3/4] overflow-hidden bg-mist" delay={(i % 4) * 90}>
+            <ProductArt p={p} sizes="(max-width: 768px) 62vw, 25vw" />
+            {second && (
+              <div className="absolute inset-0 hidden bg-mist opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:block">
+                <ProductArt p={p} index={1} sizes="25vw" />
+              </div>
+            )}
+          </Unroll>
+        </Link>
+        {note && <span className="pointer-events-none absolute left-0 top-3 bg-white px-2.5 py-1 text-[0.8rem] text-wine">{note}</span>}
+        <WishlistButton productId={p.id} initial={wished} className="absolute right-1 top-1" />
+        {available &&
+          (picking ? (
+            <div className="absolute inset-x-0 bottom-0 bg-white/95 px-2 py-2.5" data-testid="quick-sizes">
+              <p className="text-center text-[0.8rem] text-soft">Pick a size</p>
+              <div className="mt-1 flex flex-wrap justify-center">
+                {sizes.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => {
+                      quick("Size " + s);
+                      setPicking(false);
+                    }}
+                    className="min-h-9 min-w-9 px-1.5 text-sm hover:bg-wine hover:text-white"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ) : (
-          available && (
+          ) : (
             <button
-              onClick={(e) => {
-                e.preventDefault();
-                if (sizes.length) setPicking(true);
-                else quick(null);
-              }}
-              className="absolute inset-x-3 bottom-3 translate-y-14 rounded-full bg-[#2A0B14] py-2.5 text-xs font-semibold text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100 max-md:translate-y-0 max-md:opacity-100"
+              onClick={() => (sizes.length ? setPicking(true) : quick(null))}
+              aria-label={`Add ${p.name} to cart`}
+              className="absolute bottom-0 right-0 grid h-11 w-11 place-items-center bg-white text-wine transition-colors hover:bg-wine hover:text-white md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100"
             >
-              {sizes.length ? "Quick add" : "Add to cart"}
+              <Plus size={20} strokeWidth={1.5} aria-hidden />
             </button>
-          )
-        )}
-      </Link>
-      <div className="mt-3 px-1">
-        <Link href={`/product/${p.slug}`} className="font-semibold leading-tight hover:text-[#5A1A2B]">
+          ))}
+      </div>
+      <div className="mt-3">
+        <Link href={`/product/${p.slug}`} className="leading-snug hover:underline hover:underline-offset-4">
           {p.name}
         </Link>
-        <p className="line-clamp-1 text-xs text-[#A2918B]">{p.line}</p>
-        <div className="mt-1.5 flex items-center gap-2">
-          <span className="font-bold">{inr(p.price)}</span>
-          {off > 0 && <span className="text-xs text-[#A2918B] line-through">{inr(p.mrp!)}</span>}
-          {p.reviewCount > 0 && (
-            <span className="ml-auto flex items-center gap-1 text-xs text-[#6E5C57]">
-              <Stars value={p.rating} size={12} /> {p.reviewCount}
-            </span>
+        <p className="line-clamp-1 text-[0.9rem] text-soft">{p.line}</p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
+          <span className="font-medium">{inr(p.price)}</span>
+          {off > 0 && (
+            <>
+              <s className="text-[0.9rem] text-soft">{inr(p.mrp!)}</s>
+              <span className="text-[0.9rem] text-wine">{off}% off</span>
+            </>
           )}
-        </div>
+        </p>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
 /* ------------------------------------------------------------------ */
 /* Search overlay with live suggestions                                 */
 /* ------------------------------------------------------------------ */
-export function SearchButton({ dark = true }: { dark?: boolean }) {
+export function SearchButton() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [items, setItems] = useState<{ slug: string; name: string; price: number; color: string }[]>([]);
@@ -189,59 +190,70 @@ export function SearchButton({ dark = true }: { dark?: boolean }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label="Search" className={"grid h-9 w-9 place-items-center rounded-full " + (dark ? "bg-white/10 text-white hover:bg-white/20" : "bg-black/5 hover:bg-black/10")}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
+      <button onClick={() => setOpen(true)} aria-label="Search" className="grid h-10 w-10 place-items-center transition-opacity hover:opacity-60">
+        <Search size={20} strokeWidth={1.5} aria-hidden />
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div className="fixed inset-0 z-[96] bg-black/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
-            <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} onClick={(e) => e.stopPropagation()} className="mx-auto mt-24 w-[min(640px,92vw)] rounded-3xl bg-white p-4 shadow-2xl">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  go();
-                }}
-                className="flex items-center gap-3 rounded-2xl bg-[#FAF6EF] px-4"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A2918B" strokeWidth="2.2" aria-hidden>
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="M20 20l-3.5-3.5" />
-                </svg>
-                <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search suits, colours, occasions…" className="h-14 flex-1 bg-transparent text-lg outline-none" aria-label="Search products" />
-                <kbd className="rounded bg-white px-2 py-0.5 text-[10px] text-[#A2918B]">ESC</kbd>
-              </form>
-              <ul className="mt-2">
-                {items.map((it) => (
-                  <li key={it.slug}>
-                    <Link href={`/product/${it.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-[#F5ECE8]">
-                      <span className="h-10 w-8 rounded-md" style={{ background: it.color }} />
-                      <span className="flex-1 font-medium">{it.name}</span>
-                      <span className="text-sm text-[#6E5C57]">{inr(it.price)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {q.trim().length >= 2 && (
-                <button onClick={go} className="mt-1 w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#5A1A2B] hover:bg-[#F5ECE8]">
-                  See all results for “{q.trim()}” <ArrowRight size={13} className="inline-block -mt-0.5" aria-hidden />
-                </button>
-              )}
-              {!q && (
-                <div className="flex flex-wrap gap-2 px-1 pt-2">
-                  {["Sharara", "Wedding", "Red", "Gota", "Anarkali", "Jhumka"].map((t) => (
-                    <button key={t} onClick={() => setQ(t)} className="rounded-full bg-[#FAF6EF] px-3 py-1.5 text-xs font-medium hover:bg-black/10">
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <motion.div className="fixed inset-0 z-[96] bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
+                <motion.div
+                  role="dialog"
+                  aria-label="Search"
+                  initial={{ clipPath: "inset(0 0 100% 0)" }}
+                  animate={{ clipPath: "inset(0 0 0% 0)" }}
+                  exit={{ clipPath: "inset(0 0 100% 0)" }}
+                  transition={{ duration: 0.4, ease: [0.22, 0.8, 0.24, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="max-h-screen overflow-y-auto bg-white px-5 pb-10 pt-6 text-ink md:px-10"
+                >
+                  <div className="mx-auto max-w-3xl">
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        go();
+                      }}
+                      className="flex items-center gap-3 border-b border-wine"
+                    >
+                      <Search size={20} strokeWidth={1.5} className="text-wine" aria-hidden />
+                      <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search suits, colours, occasions" className="h-16 min-w-0 flex-1 bg-transparent font-display text-2xl outline-none placeholder:text-soft/70" aria-label="Search products" />
+                      <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="grid h-10 w-10 place-items-center">
+                        <X size={20} strokeWidth={1.5} aria-hidden />
+                      </button>
+                    </form>
+                    <ul className="mt-4">
+                      {items.map((it) => (
+                        <li key={it.slug}>
+                          <Link href={`/product/${it.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-4 py-2 hover:text-wine">
+                            <span className="relative h-14 w-11 shrink-0 overflow-hidden bg-mist"><Cloth body={it.color} border="#E6CC93" /></span>
+                            <span className="flex-1">{it.name}</span>
+                            <span className="text-soft">{inr(it.price)}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {q.trim().length >= 2 && (
+                      <button onClick={go} className="link mt-3 font-medium text-wine">
+                        See all results for “{q.trim()}”
+                      </button>
+                    )}
+                    {!q && (
+                      <div className="flex flex-wrap gap-x-6 gap-y-2 text-soft">
+                        {["Sharara", "Anarkali", "Wedding", "Velvet", "Organza", "Jhumka"].map((t) => (
+                          <button key={t} onClick={() => setQ(t)} className="py-1 hover:text-wine hover:underline hover:underline-offset-4">
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }
@@ -278,7 +290,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
   const [hi, setHi] = useState(sp.get("max") ?? "");
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [openMobile, setOpenMobile] = useState(false);
-  const chip = (on: boolean) => "rounded-full px-3 py-1.5 text-xs font-medium transition-colors " + (on ? "bg-[#2B1018] text-white" : "bg-white hover:bg-black/5");
+  const chip = (on: boolean) => "border px-2.5 py-1 text-[0.9rem] transition-colors " + (on ? "border-wine bg-wine text-white" : "border-line hover:border-wine");
   // search as you type (debounced), keeps the other filters
   const first = useRef(true);
   useEffect(() => {
@@ -296,32 +308,32 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
 
   return (
     <div>
-    <button type="button" onClick={() => setOpenMobile((v) => !v)} className="mb-4 flex w-full items-center justify-between rounded-full bg-white px-4 py-2.5 text-sm font-semibold ring-1 ring-black/10 md:hidden" aria-expanded={openMobile} data-testid="filters-toggle">
+    <button type="button" onClick={() => setOpenMobile((v) => !v)} className="mb-4 flex w-full items-center justify-between bg-white px-4 py-2.5 text-sm font-semibold ring-1 ring-line md:hidden" aria-expanded={openMobile} data-testid="filters-toggle">
       <span className="inline-flex items-center gap-2">
-        <SlidersHorizontal size={15} aria-hidden /> Filters {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#5A1A2B] px-1 text-[11px] text-white">{active}</span>}
+        <SlidersHorizontal size={15} aria-hidden /> Filters {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-xs text-white">{active}</span>}
       </span>
-      <span className="text-xs text-[#6E5C57]">{openMobile ? "Hide" : "Show"}</span>
+      <span className="text-xs text-soft">{openMobile ? "Hide" : "Show"}</span>
     </button>
     <aside className={"space-y-6 text-sm transition-opacity md:block " + (openMobile ? "block" : "hidden") + (pending ? " opacity-60" : "")} data-testid="filters">
       <div className="relative">
-        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A2918B]" aria-hidden />
+        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" aria-hidden />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search suits, colours, work…"
           aria-label="Search products"
           data-testid="filter-search"
-          className="w-full rounded-full bg-white py-2.5 pl-9 pr-8 outline-none ring-1 ring-black/10 focus:ring-[#5A1A2B]"
+          className="w-full bg-white py-2.5 pl-9 pr-8 outline-none ring-1 ring-line focus:ring-wine"
         />
         {q && (
-          <button type="button" onClick={() => setQ("")} className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full hover:bg-black/5" aria-label="Clear search">
+          <button type="button" onClick={() => setQ("")} className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full hover:bg-mist" aria-label="Clear search">
             <X size={13} aria-hidden />
           </button>
         )}
       </div>
       {base === "/shop" && (
         <div>
-          <p className="eyebrow mb-2">Category</p>
+          <p className="mb-2.5 font-medium">Category</p>
           <div className="flex flex-wrap gap-1.5">
             <button className={chip(!sp.get("category"))} onClick={() => set("category", null)}>
               All
@@ -335,7 +347,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
         </div>
       )}
       <div>
-        <p className="eyebrow mb-2">Occasion</p>
+        <p className="mb-2.5 font-medium">Occasion</p>
         <div className="flex flex-wrap gap-1.5">
           {occasions.map((o) => (
             <button key={o} className={chip(sp.get("occasion") === o)} onClick={() => set("occasion", sp.get("occasion") === o ? null : o)}>
@@ -345,7 +357,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
         </div>
       </div>
       <div>
-        <p className="eyebrow mb-2">Size</p>
+        <p className="mb-2.5 font-medium">Size</p>
         <div className="flex flex-wrap gap-1.5" data-testid="size-filter">
           {["XS", "S", "M", "L", "XL", "XXL", "3XL", "Custom"].map((o) => (
             <button key={o} className={chip(sp.get("size") === o)} onClick={() => set("size", sp.get("size") === o ? null : o)}>
@@ -355,7 +367,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
         </div>
       </div>
       <div>
-        <p className="eyebrow mb-2">Fabric</p>
+        <p className="mb-2.5 font-medium">Fabric</p>
         <div className="flex flex-wrap gap-1.5">
           {fabrics.map((o) => (
             <button key={o} className={chip(sp.get("fabric") === o)} onClick={() => set("fabric", sp.get("fabric") === o ? null : o)}>
@@ -365,7 +377,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
         </div>
       </div>
       <div>
-        <p className="eyebrow mb-2">Work</p>
+        <p className="mb-2.5 font-medium">Work</p>
         <div className="flex flex-wrap gap-1.5">
           {patterns.map((o) => (
             <button key={o} className={chip(sp.get("pattern") === o)} onClick={() => set("pattern", sp.get("pattern") === o ? null : o)}>
@@ -384,20 +396,20 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
           start(() => router.push(`${base}?${n.toString()}`, { scroll: false }));
         }}
       >
-        <p className="eyebrow mb-2">Price (₹)</p>
+        <p className="mb-2.5 font-medium">Price (₹)</p>
         <div className="flex items-center gap-2">
-          <input value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} placeholder={String(min)} className="w-full rounded-xl bg-white px-3 py-2 outline-none ring-1 ring-black/10 focus:ring-[#5A1A2B]" aria-label="Minimum price" />
+          <input value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} placeholder={String(min)} className="w-full bg-white px-3 py-2 outline-none ring-1 ring-line focus:ring-wine" aria-label="Minimum price" />
           <span>–</span>
-          <input value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ""))} placeholder={String(max)} className="w-full rounded-xl bg-white px-3 py-2 outline-none ring-1 ring-black/10 focus:ring-[#5A1A2B]" aria-label="Maximum price" />
+          <input value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ""))} placeholder={String(max)} className="w-full bg-white px-3 py-2 outline-none ring-1 ring-line focus:ring-wine" aria-label="Maximum price" />
         </div>
-        <button className="mt-2 w-full rounded-full bg-black/5 py-2 text-xs font-semibold hover:bg-black/10">Apply price</button>
+        <button className="mt-2 w-full bg-mist py-2 text-xs font-semibold hover:bg-line">Apply price</button>
       </form>
       <label className="flex cursor-pointer items-center gap-2">
         <input type="checkbox" checked={sp.get("ready") === "1"} onChange={(e) => set("ready", e.target.checked ? "1" : null)} className="accent-[#5A1A2B]" />
-        <Zap size={13} className="fill-[#D4B06A] text-[#B45309]" aria-hidden /> Ready to ship only
+        <Zap size={13} className="fill-wine text-wine" aria-hidden /> Ready to ship only
       </label>
       {[...sp.keys()].some((k) => k !== "sort" && k !== "q") && (
-        <button onClick={() => start(() => router.push(base + (sp.get("q") ? `?q=${encodeURIComponent(sp.get("q")!)}` : "")))} className="text-xs font-semibold text-[#5A1A2B] hover:underline">
+        <button onClick={() => start(() => router.push(base + (sp.get("q") ? `?q=${encodeURIComponent(sp.get("q")!)}` : "")))} className="text-xs font-semibold text-wine hover:underline">
           Clear all filters
         </button>
       )}
@@ -419,7 +431,7 @@ export function SortSelect() {
         n.delete("page");
         router.push(`${path}?${n.toString()}`, { scroll: false });
       }}
-      className="rounded-full bg-white px-4 py-2 text-sm outline-none ring-1 ring-black/10"
+      className="bg-white px-4 py-2 text-sm outline-none ring-1 ring-line"
       aria-label="Sort products"
     >
       <option value="new">Featured</option>
@@ -440,35 +452,41 @@ export function Gallery({ p }: { p: ArtProduct }) {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   return (
-    <div className="flex gap-3 md:sticky md:top-24">
-      <div className="flex flex-col gap-2">
+    <div className="flex gap-3 md:sticky md:top-36">
+      <div className="flex flex-col gap-2 max-md:hidden">
         {Array.from({ length: n }).map((_, k) => (
-          <button key={k} onClick={() => setI(k)} className={"relative h-20 w-16 overflow-hidden rounded-xl bg-white ring-2 " + (i === k ? "ring-[#5A1A2B]" : "ring-transparent")} aria-label={`Image ${k + 1}`}>
-            <ProductArt p={p} index={k} sizes="64px" />
+          <button key={k} onClick={() => setI(k)} className={"relative h-24 w-[72px] overflow-hidden border bg-mist transition-colors " + (i === k ? "border-wine" : "border-transparent hover:border-line")} aria-label={`Image ${k + 1}`} aria-pressed={i === k}>
+            <ProductArt p={p} index={k} sizes="72px" />
           </button>
         ))}
       </div>
-      <div
-        className="relative aspect-[3/4] flex-1 overflow-hidden rounded-[28px] bg-gradient-to-b from-white to-[#F1ECE6]"
-        onMouseMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
-        }}
-        onMouseLeave={() => setZoom(null)}
-      >
-        <AnimatePresence mode="wait">
+      <div className="flex-1">
+        <div
+          className="relative aspect-[3/4] overflow-hidden bg-mist"
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+          }}
+          onMouseLeave={() => setZoom(null)}
+        >
           <motion.div
             key={i}
-            initial={{ opacity: 0, scale: 1.04 }}
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1, scale: zoom ? 1.8 : 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ scale: { duration: 0.3 } }}
+            transition={{ duration: 0.35 }}
             className="absolute inset-0"
             style={{ transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : "50% 50%" }}
           >
             <ProductArt p={p} index={i} sizes="(max-width: 768px) 100vw, 50vw" priority />
           </motion.div>
-        </AnimatePresence>
+        </div>
+        <div className="mt-3 flex justify-center gap-2 md:hidden">
+          {Array.from({ length: n }).map((_, k) => (
+            <button key={k} onClick={() => setI(k)} className={"relative h-16 w-12 overflow-hidden border bg-mist " + (i === k ? "border-wine" : "border-transparent")} aria-label={`Image ${k + 1}`} aria-pressed={i === k}>
+              <ProductArt p={p} index={k} sizes="48px" />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -531,7 +549,7 @@ export function BuyBox({ p }: { p: BuyProduct }) {
       {sized && (
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="eyebrow">Size {size && <span className="normal-case tracking-normal text-[#2B1018]">· {size}</span>}</p>
+            <p className="eyebrow">Size {size && <span className="normal-case text-ink">· {size}</span>}</p>
             <SizeChartButton />
           </div>
           <div className="flex flex-wrap gap-2" data-testid="size-picker">
@@ -544,14 +562,14 @@ export function BuyBox({ p }: { p: BuyProduct }) {
                 disabled={none}
                 title={none ? "Sold out in this size" : undefined}
                 onClick={() => (setSize(v), setQty(1), setErr(null))}
-                className={"min-w-12 rounded-full px-4 py-2 text-sm font-medium ring-1 disabled:cursor-not-allowed disabled:text-[#A2918B] disabled:line-through " + (size === v ? "bg-[#2B1018] text-white ring-[#2B1018]" : "bg-white ring-black/10 hover:ring-black/30")}
+                className={"min-w-12 px-4 py-2 text-sm font-medium ring-1 disabled:cursor-not-allowed disabled:text-soft disabled:line-through " + (size === v ? "bg-wine text-white ring-wine" : "bg-white ring-line hover:ring-wine")}
               >
                 {v === "Custom" ? <span className="inline-flex items-center gap-1">Custom <Scissors size={13} aria-hidden /></span> : v}
               </button>
               );
             })}
           </div>
-          {custom && size !== "Custom" && <p className="mt-2 text-xs text-[#6E5C57]">Not sure? Pick Custom and enter your measurements. Free of cost.</p>}
+          {custom && size !== "Custom" && <p className="mt-2 text-xs text-soft">Not sure? Pick Custom and enter your measurements. Free of cost.</p>}
         </div>
       )}
       <AnimatePresence>
@@ -562,7 +580,7 @@ export function BuyBox({ p }: { p: BuyProduct }) {
         )}
       </AnimatePresence>
       {p.madeToOrder && (
-        <details className="rounded-2xl bg-white px-4 py-3 text-sm ring-1 ring-black/5">
+        <details className="border-y border-line py-3.5 text-sm">
           <summary className="cursor-pointer font-semibold">Want a change? Sleeves, neckline, length…</summary>
           <textarea
             value={note}
@@ -570,18 +588,18 @@ export function BuyBox({ p }: { p: BuyProduct }) {
             rows={2}
             name="note"
             placeholder="e.g. Full sleeves, deeper back neck, kurta length 44 inches"
-            className="mt-2 w-full rounded-xl bg-[#FAF6EF] px-3 py-2 text-sm outline-none"
+            className="mt-2 w-full bg-mist px-3 py-2 text-sm outline-none"
           />
-          <p className="text-[11px] text-[#A2918B]">{note.length}/150 · Small changes are free. We confirm bigger ones on WhatsApp before stitching.</p>
+          <p className="text-xs text-soft">{note.length}/150 · Small changes are free. We confirm bigger ones on WhatsApp before stitching.</p>
         </details>
       )}
       <div className="flex items-center gap-3">
-        <div className="flex items-center rounded-full bg-white ring-1 ring-black/10">
+        <div className="flex items-center ring-1 ring-line">
           <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="h-11 w-11 text-lg" aria-label="Decrease quantity">−</button>
           <span className="w-6 text-center font-semibold">{qty}</span>
           <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="h-11 w-11 text-lg" aria-label="Increase quantity">+</button>
         </div>
-        <p className={"text-xs font-semibold " + (out ? "text-[#B91C1C]" : p.madeToOrder ? "text-[#6E5C57]" : left <= 3 ? "text-[#B45309]" : "text-[#15803D]")} data-testid="dispatch">
+        <p className={"text-xs font-semibold " + (out ? "text-[#B91C1C]" : p.madeToOrder ? "text-soft" : left <= 3 ? "text-wine" : "text-[#15803D]")} data-testid="dispatch">
           {out
             ? "Out of stock"
             : p.madeToOrder
@@ -592,7 +610,7 @@ export function BuyBox({ p }: { p: BuyProduct }) {
         </p>
       </div>
       {err && (
-        <p className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-sm font-medium text-[#B91C1C]" role="alert" data-testid="buy-error">
+        <p className="bg-[#FEF2F2] px-3 py-2 text-sm font-medium text-[#B91C1C]" role="alert" data-testid="buy-error">
           {err}
         </p>
       )}
@@ -603,7 +621,7 @@ export function BuyBox({ p }: { p: BuyProduct }) {
             const it = build();
             if (it) add(it, { qty });
           }}
-          className="flex-1 rounded-full bg-[#2A0B14] py-3.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-40"
+          className="btn-pink flex-1 disabled:opacity-40"
         >
           Add to cart
         </button>
@@ -616,12 +634,12 @@ export function BuyBox({ p }: { p: BuyProduct }) {
             setOpen(false);
             router.push("/checkout");
           }}
-          className="btn-pink flex-1 justify-center disabled:opacity-40"
+          className="btn-line flex-1 justify-center disabled:opacity-40"
         >
-          Buy now <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+          Buy now
         </button>
       </div>
-      <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
+      <div>
         <p className="text-sm font-semibold">Check delivery</p>
         <form
           className="mt-2 flex gap-2"
@@ -634,8 +652,8 @@ export function BuyBox({ p }: { p: BuyProduct }) {
             });
           }}
         >
-          <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Pincode" className="flex-1 rounded-full bg-[#FAF6EF] px-4 py-2 text-sm outline-none" aria-label="Pincode" />
-          <button disabled={checking} className="rounded-full bg-black/5 px-4 text-sm font-semibold hover:bg-black/10 disabled:opacity-50">
+          <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Pincode" className="flex-1 bg-mist px-4 py-2 text-sm outline-none" aria-label="Pincode" />
+          <button disabled={checking} className="bg-mist px-4 text-sm font-semibold hover:bg-line disabled:opacity-50">
             {checking ? "…" : "Check"}
           </button>
         </form>
@@ -657,7 +675,7 @@ export function ShareButton({ title }: { title: string }) {
           toast("Link copied");
         }
       }}
-      className="text-sm font-semibold text-[#6E5C57] hover:text-[#2B1018]"
+      className="text-sm font-semibold text-soft hover:text-ink"
     >
       <Share2 size={14} className="inline-block -mt-0.5" aria-hidden /> Share
     </button>
@@ -673,22 +691,22 @@ export function ReviewForm({ productId, loggedIn }: { productId: number; loggedI
   const pathname = usePathname();
   if (!loggedIn)
     return (
-      <p className="rounded-2xl bg-white p-5 text-sm">
-        <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold text-[#5A1A2B] hover:underline">
+      <p className="border border-line p-5 text-sm">
+        <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold text-wine hover:underline">
           Log in
         </Link>{" "}
         to write a review.
       </p>
     );
-  if (state?.ok) return <p className="rounded-2xl bg-[#ECFDF5] p-5 text-sm text-[#065F46]">{state.ok}</p>;
+  if (state?.ok) return <p className="bg-[#ECFDF5] p-5 text-sm text-[#065F46]">{state.ok}</p>;
   return (
-    <form action={action} className="space-y-3 rounded-2xl bg-white p-5">
+    <form action={action} className="space-y-3 border border-line p-5">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="rating" value={rating} />
       <p className="font-semibold">Write a review</p>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((i) => (
-          <button type="button" key={i} onClick={() => setRating(i)} aria-label={`${i} stars`} className={"text-2xl " + (i <= rating ? "text-[#C49A55]" : "text-[#E7DDCF]")}>
+          <button type="button" key={i} onClick={() => setRating(i)} aria-label={`${i} stars`} className={"text-2xl " + (i <= rating ? "text-wine" : "text-[#E7DDCF]")}>
             <Star size={26} className="fill-current" aria-hidden />
           </button>
         ))}
@@ -697,7 +715,7 @@ export function ReviewForm({ productId, loggedIn }: { productId: number; loggedI
       <textarea name="body" rows={3} placeholder="How did it feel, drape and look?" className="input" />
       {state?.error && <p className="text-sm text-[#B91C1C]">{state.error}</p>}
       <button disabled={pending} className="btn-pink">
-        {pending ? "Sending…" : "Submit review"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+        {pending ? "Sending…" : "Submit review"}
       </button>
     </form>
   );
@@ -718,11 +736,11 @@ export function NewsletterForm() {
           if (r.ok) f.reset();
         });
       }}
-      className="mt-4 flex rounded-full bg-white/15 p-1 ring-1 ring-white/25"
+      className="mt-4 flex border-b border-wine"
     >
-      <input name="email" required type="email" placeholder="you@email.com" className="min-w-0 flex-1 bg-transparent px-4 text-sm text-white placeholder:text-white/60 focus:outline-none" aria-label="Email" />
-      <button disabled={pending} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#4A1422]">
-        Join
+      <input name="email" required type="email" placeholder="Email address" className="h-12 min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-soft" aria-label="Email" />
+      <button disabled={pending} className="px-2 font-medium text-wine hover:underline hover:underline-offset-4">
+        Sign up
       </button>
     </form>
   );

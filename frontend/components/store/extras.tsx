@@ -1,7 +1,7 @@
 "use client";
 
 import { shrinkPhoto } from "@/lib/shrink-photo";
-import { ArrowRight, Camera, RotateCcw, ThumbsUp, X } from "lucide-react";
+import { Camera, RotateCcw, ThumbsUp, X } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { markHelpful, notifyWhenBack, requestReturn } from "@/app/actions/store";
@@ -40,9 +40,9 @@ export function GuestWishlist() {
   const shown = items.filter((p) => ids?.includes(p.id));
   return (
     <>
-      <p className="mt-2 text-sm text-[#6E5C57]">
-        {shown.length} saved silk{shown.length === 1 ? "" : "s"} on this device ·{" "}
-        <Link href="/login?next=/wishlist" className="font-semibold text-[#5A1A2B]">
+      <p className="mt-2 text-sm text-soft">
+        {shown.length} saved suit{shown.length === 1 ? "" : "s"} on this device ·{" "}
+        <Link href="/login?next=/wishlist" className="font-semibold text-wine">
           Log in
         </Link>{" "}
         to keep them on every device.
@@ -50,9 +50,9 @@ export function GuestWishlist() {
       {shown.length === 0 ? (
         <div className="card mt-8 text-center">
           <p className="text-lg font-semibold">Nothing saved yet.</p>
-          <p className="mt-1 text-sm text-[#6E5C57]">Tap the heart on any suit to keep it here.</p>
+          <p className="mt-1 text-sm text-soft">Tap the heart on any suit to keep it here.</p>
           <Link href="/shop" className="btn-pink mt-5">
-            Explore suits <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+            Explore suits
           </Link>
         </div>
       ) : (
@@ -80,8 +80,8 @@ export function RecentlyViewed({ current, wished = [] }: { current?: string; wis
   if (!items?.length) return null;
   return (
     <section className="mt-20">
-      <h2 className="text-2xl font-bold">
-        Recently <span className="grad">viewed</span>
+      <h2 className="text-2xl">
+        Recently viewed
       </h2>
       <div className="mt-6 flex snap-x gap-5 overflow-x-auto pb-4 [scrollbar-width:thin]">
         {items.map((p, i) => (
@@ -101,10 +101,10 @@ export function NotifyMe({ productId, contact }: { productId: number; contact?: 
   const [value, setValue] = useState(contact ?? "");
   const [msg, setMsg] = useState<{ ok?: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
-  if (msg?.ok) return <p className="rounded-2xl bg-[#ECFDF5] p-4 text-sm text-[#065F46]">{msg.text}</p>;
+  if (msg?.ok) return <p className="bg-[#ECFDF5] p-4 text-sm text-[#065F46]">{msg.text}</p>;
   return (
     <form
-      className="rounded-2xl bg-[#FFF7ED] p-4 ring-1 ring-[#FDBA74]/40"
+      className="bg-[#FFF7ED] p-4 ring-1 ring-[#FDBA74]/40"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -115,8 +115,8 @@ export function NotifyMe({ productId, contact }: { productId: number; contact?: 
     >
       <p className="text-sm font-semibold">This one is sold out. Want a heads-up when it&apos;s back?</p>
       <div className="mt-2 flex gap-2">
-        <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Mobile number or email" className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm outline-none ring-1 ring-black/10" aria-label="Mobile number or email" />
-        <button disabled={pending} className="rounded-full bg-[#2A0B14] px-4 text-sm font-semibold text-white disabled:opacity-50">
+        <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Mobile number or email" className="min-w-0 flex-1 bg-white px-4 py-2 text-sm outline-none ring-1 ring-line" aria-label="Mobile number or email" />
+        <button disabled={pending} className="bg-wine px-4 text-sm font-semibold text-white disabled:opacity-50">
           {pending ? "…" : "Notify me"}
         </button>
       </div>
@@ -142,7 +142,7 @@ export function HelpfulButton({ id, count }: { id: number; count: number }) {
           setDone(true);
         })
       }
-      className="rounded-full bg-black/5 px-3 py-1 text-xs font-medium text-[#58423F] hover:bg-black/10 disabled:opacity-60"
+      className="bg-mist px-3 py-1 text-xs font-medium text-soft hover:bg-line disabled:opacity-60"
     >
       <ThumbsUp size={13} className="inline-block -mt-0.5" aria-hidden /> Helpful{n > 0 ? ` (${n})` : ""}
     </button>
@@ -162,9 +162,9 @@ export function WhatsAppButton({ number }: { number: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-20 right-5 z-[80] grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-8px_rgba(37,211,102,0.7)] transition-transform hover:scale-110"
+      className="fixed bottom-5 right-5 z-[60] grid h-12 w-12 place-items-center rounded-full bg-[#1FA855] text-white transition-transform hover:scale-105"
     >
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
         <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z" />
       </svg>
     </a>
@@ -181,21 +181,21 @@ export function ReturnRequest({ number, days }: { number: string; days: number }
   const [type, setType] = useState<"return" | "exchange">("return");
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
-  if (s?.ok) return <p className="rounded-2xl bg-[#ECFDF5] p-4 text-sm text-[#065F46]">{s.ok}</p>;
+  if (s?.ok) return <p className="bg-[#ECFDF5] p-4 text-sm text-[#065F46]">{s.ok}</p>;
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-black/10 hover:ring-black/30">
+      <button onClick={() => setOpen(true)} className="bg-white px-4 py-2 text-sm font-semibold ring-1 ring-line hover:ring-black/30">
         Return or exchange
       </button>
     );
   return (
     <form action={action} className="card space-y-3 text-sm">
-      <p className="font-bold">Return or exchange</p>
-      <p className="text-xs text-[#6E5C57]">Free pickup within {days} days of delivery. Keep the tags on and the piece unworn.</p>
+      <p className="font-semibold">Return or exchange</p>
+      <p className="text-xs text-soft">Free pickup within {days} days of delivery. Keep the tags on and the piece unworn.</p>
       <input type="hidden" name="number" value={number} />
       <div className="flex gap-2">
         {(["return", "exchange"] as const).map((t) => (
-          <label key={t} className="flex cursor-pointer items-center gap-2 rounded-full bg-[#FAF6EF] px-4 py-2 capitalize has-[:checked]:bg-[#F5ECE8] has-[:checked]:ring-2 has-[:checked]:ring-[#5A1A2B]">
+          <label key={t} className="flex cursor-pointer items-center gap-2 bg-mist px-4 py-2 capitalize has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-wine">
             <input type="radio" name="type" value={t} checked={type === t} onChange={() => setType(t)} className="accent-[#5A1A2B]" />
             {t === "return" ? "Refund" : "Exchange"}
           </label>
@@ -217,12 +217,12 @@ export function ReturnRequest({ number, days }: { number: string; days: number }
         <textarea name="details" rows={2} value={details} onChange={(e) => setDetails(e.target.value)} className="input" />
       </label>
       <ReturnPhotos />
-      {s?.error && <p className="rounded-xl bg-[#FEF2F2] px-4 py-2.5 text-[#B91C1C]">{s.error}</p>}
+      {s?.error && <p className="bg-[#FEF2F2] px-4 py-2.5 text-[#B91C1C]">{s.error}</p>}
       <div className="flex gap-2">
         <button disabled={pending} className="btn-pink disabled:opacity-50">
-          {pending ? "Sending…" : "Request pickup"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+          {pending ? "Sending…" : "Request pickup"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="px-3 font-semibold text-[#6E5C57]">
+        <button type="button" onClick={() => setOpen(false)} className="px-3 font-semibold text-soft">
           Cancel
         </button>
       </div>
@@ -257,14 +257,14 @@ function ReturnPhotos() {
           <div key={u} className="relative">
             <input type="hidden" name="photos" value={u} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={u} alt="" className="h-20 w-16 rounded-lg object-cover ring-1 ring-black/10" />
-            <button type="button" onClick={() => setUrls((x) => x.filter((y) => y !== u))} aria-label="Remove photo" className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#2B1018] text-white">
+            <img src={u} alt="" className="h-20 w-16 object-cover ring-1 ring-line" />
+            <button type="button" onClick={() => setUrls((x) => x.filter((y) => y !== u))} aria-label="Remove photo" className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-wine text-white">
               <X size={11} />
             </button>
           </div>
         ))}
         {urls.length < 4 && (
-          <label className={"grid h-20 w-16 cursor-pointer place-items-center rounded-lg border border-dashed border-[#C9B79F] text-[#7A6660] hover:bg-[#FAF6EF] " + (busy ? "animate-pulse" : "")}>
+          <label className={"grid h-20 w-16 cursor-pointer place-items-center border border-dashed border-[#C9B79F] text-[#7A6660] hover:bg-mist " + (busy ? "animate-pulse" : "")}>
             <Camera size={18} aria-hidden />
             <span className="sr-only">Add photo</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" disabled={busy} onChange={(e) => pick(e.target.files)} data-testid="return-photo" />
@@ -282,7 +282,7 @@ export function BuyAgain({ items }: { items: { slug: string; name: string; price
   return (
     <button
       onClick={() => addMany(items.map((i) => ({ slug: i.slug, name: i.name, price: i.price, color: i.color, variant: i.variant, line: i.variant ?? undefined })), "Added to your cart again")}
-      className="rounded-full bg-[#2A0B14] px-4 py-2 text-sm font-semibold text-white hover:bg-black"
+      className="bg-wine px-4 py-2 text-sm font-semibold text-white hover:bg-black"
     >
       <RotateCcw size={14} className="inline-block -mt-0.5" aria-hidden /> Buy again
     </button>

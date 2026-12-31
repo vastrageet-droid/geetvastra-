@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Anton, Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Anek_Latin, Gotu } from "next/font/google";
 import { CartProvider } from "@/components/cart";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { NavProgress } from "@/components/loader";
 import { Suspense } from "react";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", weight: ["400", "500", "600", "700", "800"] });
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-cormorant", weight: ["500", "600", "700"], style: ["normal", "italic"] });
-const anton = Anton({ subsets: ["latin"], variable: "--font-anton", weight: "400" });
+// Both from Ek Type, an Indian foundry: Gotu for headings, Anek Latin for everything else.
+const gotu = Gotu({ subsets: ["latin"], variable: "--font-gotu", weight: "400" });
+const anek = Anek_Latin({ subsets: ["latin"], variable: "--font-anek" });
 
-export const viewport: Viewport = { themeColor: "#3A0F1B" };
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Every page renders per request so the Content-Security-Policy nonce from proxy.ts can be applied.
   await connection();
   return (
-    <html lang="en" className={`${jakarta.variable} ${cormorant.variable} ${anton.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${gotu.variable} ${anek.variable}`} suppressHydrationWarning>
       <body className="font-sans" suppressHydrationWarning>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <CartProvider>

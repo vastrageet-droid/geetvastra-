@@ -23,36 +23,35 @@ export default async function Page() {
   return (
     <div className="mx-auto mt-10 grid max-w-6xl gap-10 md:grid-cols-[1fr_480px]">
       <div>
-        <p className="eyebrow">Free · 30 minutes</p>
-        <h1 className="mt-3 text-5xl font-extrabold tracking-tight md:text-6xl">
-          Talk to a <span className="grad">stylist.</span>
+        <h1 className="mt-3 text-[2rem] md:text-[2.75rem]">
+          Talk to a stylist.
         </h1>
-        <p className="mt-4 max-w-lg text-[#58423F]">Not sure about your size, the right colour, or what to wear to each function? Book a video call or come to the studio. No obligation to buy.</p>
+        <p className="mt-4 max-w-lg text-soft">Not sure about your size, the right colour, or what to wear to each function? Book a video call or come to the studio. No obligation to buy.</p>
         <ul className="mt-8 space-y-5">
           {STEPS.map(([Icon, t, d]) => (
             <li key={t} className="flex gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-[#5A1A2B]">
+              <span className="grid h-12 w-12 shrink-0 place-items-center bg-white text-wine">
                 <Icon size={22} aria-hidden />
               </span>
               <div>
                 <p className="font-semibold">{t}</p>
-                <p className="text-sm text-[#6E5C57]">{d}</p>
+                <p className="text-sm text-soft">{d}</p>
               </div>
             </li>
           ))}
         </ul>
         {upcoming.length > 0 && (
           <div className="mt-10">
-            <p className="font-bold">Your upcoming appointments</p>
+            <p className="font-semibold">Your upcoming appointments</p>
             <ul className="mt-3 space-y-2">
               {upcoming.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm">
+                <li key={a.id} className="flex items-center justify-between gap-3 border border-line p-4 text-sm">
                   <span>
                     <b>{a.mode === "video" ? "Video call" : "Store visit"}</b> · {new Date(a.date + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, {a.slot}
-                    <span className={"ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold " + (a.status === "confirmed" ? "bg-[#DCFCE7] text-[#166534]" : "bg-[#FEF3C7] text-[#92400E]")}>{a.status === "confirmed" ? "Confirmed" : "Awaiting confirmation"}</span>
+                    <span className={"ml-2 px-2 py-0.5 text-xs font-semibold " + (a.status === "confirmed" ? "bg-[#DCFCE7] text-[#166534]" : "bg-[#FEF3C7] text-[#92400E]")}>{a.status === "confirmed" ? "Confirmed" : "Awaiting confirmation"}</span>
                   </span>
                   <form action={cancelMyAppointment.bind(null, a.id)}>
-                    <button className="text-xs font-semibold text-[#A2918B] hover:text-[#B91C1C]">Cancel</button>
+                    <button className="text-xs font-semibold text-soft hover:text-[#B91C1C]">Cancel</button>
                   </form>
                 </li>
               ))}

@@ -8,9 +8,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   return (
     <>
-      <p className="eyebrow mt-6">The full rail</p>
-      <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-6xl">
-        Shop <span className="grad">all suits</span>
+      <h1 className="mt-2 text-[2rem] md:text-[2.75rem]">
+        Shop all suits
       </h1>
       <Suspense>
         <ProductListing sp={sp} base="/shop" />

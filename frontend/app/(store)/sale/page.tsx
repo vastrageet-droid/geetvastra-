@@ -11,20 +11,19 @@ export default async function SalePage({ searchParams }: { searchParams: Promise
   const [sp, sale] = await Promise.all([searchParams, liveSale()]);
   return (
     <>
-      <p className="eyebrow mt-6">{sale ? sale.name : "Marked down"}</p>
-      <h1 className="mt-2 text-4xl font-extrabold tracking-tight md:text-6xl">
+      <h1 className="mt-2 text-[2rem] md:text-[2.75rem]">
         {sale ? (
           <>
-            Up to <span className="grad">{sale.percent}% off</span>
+            Up to {sale.percent}% off
           </>
         ) : (
           <>
-            The <span className="grad">sale</span> edit
+            The sale edit
           </>
         )}
       </h1>
       {sale && (
-        <p className="mt-3 inline-flex rounded-full bg-[#F5ECE8] px-4 py-1.5 text-sm font-semibold text-[#5A1A2B]">
+        <p className="mt-3 inline-flex bg-mist px-4 py-1.5 text-sm font-semibold text-wine">
           <Countdown to={sale.endsAt.toISOString()} />
         </p>
       )}

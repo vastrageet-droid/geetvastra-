@@ -46,49 +46,48 @@ export default async function ProductPage({ params }: P) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-[1400px]">
       <PageTracker productSlug={p.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav className="mt-6 text-xs text-[#A2918B]">
-        <Link href="/" className="hover:text-[#2B1018]">Home</Link> / <Link href="/shop" className="hover:text-[#2B1018]">Shop</Link>
+      <nav aria-label="Breadcrumb" className="text-sm text-soft">
+        <Link href="/" className="hover:text-ink">Home</Link> / <Link href="/shop" className="hover:text-ink">Shop</Link>
         {p.category && (
           <>
-            {" "}/ <Link href={`/category/${p.category.slug}`} className="hover:text-[#2B1018]">{p.category.name}</Link>
+            {" "}/ <Link href={`/category/${p.category.slug}`} className="hover:text-ink">{p.category.name}</Link>
           </>
         )}{" "}
-        / <span className="text-[#2B1018]">{p.name}</span>
+        / <span className="text-ink">{p.name}</span>
       </nav>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-2">
+      <div className="mt-6 grid gap-10 md:grid-cols-[1.15fr_1fr] md:gap-16">
         <Gallery p={p} />
         <div>
-          <p className="eyebrow">{p.category?.name ?? KIND_LABEL[p.kind] ?? "Suit"} · {p.occasion}</p>
-          <div className="mt-2 flex items-start justify-between gap-4">
-            <h1 className="text-3xl font-extrabold tracking-tight md:text-5xl">{p.name}</h1>
-            <WishlistButton productId={p.id} initial={wished.has(p.id)} className="mt-1 shrink-0 ring-1 ring-black/10" />
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-[2rem] md:text-[2.75rem]">{p.name}</h1>
+            <WishlistButton productId={p.id} initial={wished.has(p.id)} className="-mr-2.5 shrink-0" />
           </div>
-          <p className="mt-2 text-[#6E5C57]">{p.line}</p>
-          {p.pieces && <p className="mt-1 text-xs font-medium text-[#A2918B]">Set includes: {p.pieces}</p>}
+          <p className="mt-2 text-soft">{p.line}</p>
+          {p.pieces && <p className="mt-1 text-soft">Set includes: {p.pieces}</p>}
           {reviews.length > 0 && (
             <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">
-              <Stars value={rating} /> <b>{rating.toFixed(1)}</b> <span className="text-[#6E5C57]">({reviews.length} review{reviews.length > 1 ? "s" : ""})</span>
+              <Stars value={rating} /> <b>{rating.toFixed(1)}</b> <span className="text-soft">({reviews.length} review{reviews.length > 1 ? "s" : ""})</span>
             </a>
           )}
           <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-3xl font-bold">{inr(p.price)}</span>
+            <span className="text-2xl font-medium">{inr(p.price)}</span>
             {off > 0 && (
               <>
-                <span className="text-lg text-[#A2918B] line-through">{inr(p.mrp!)}</span>
-                <span className="rounded-full bg-[#F5ECE8] px-2.5 py-1 text-xs font-bold text-[#5A1A2B]">{off}% off</span>
+                <span className="text-lg text-soft line-through">{inr(p.mrp!)}</span>
+                <span className="text-wine">{off}% off</span>
               </>
             )}
           </div>
           {sale && (
-            <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#5A1A2B] px-3 py-1 text-xs font-semibold text-white" data-testid="sale-note">
+            <p className="mt-2 inline-flex items-center gap-2 bg-wine px-3 py-1 text-xs font-semibold text-white" data-testid="sale-note">
               {sale.name} · <Countdown to={sale.endsAt.toISOString()} />
             </p>
           )}
-          <p className="text-xs text-[#A2918B]">Inclusive of all taxes · Free shipping above {inr(settings.shipping.freeAbove)}</p>
+          <p className="mt-1 text-sm text-soft">Inclusive of all taxes. Free shipping above {inr(settings.shipping.freeAbove)}</p>
 
           <div className="mt-6">
             <BuyBox p={p} />
@@ -99,8 +98,8 @@ export default async function ProductPage({ params }: P) {
             </div>
           )}
 
-          <div className="mt-6 flex items-center justify-between border-t border-black/10 pt-4">
-            <div className="flex gap-4 text-xs text-[#6E5C57]">
+          <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
               {p.customSize && <span className="inline-flex items-center gap-1"><Scissors size={13} aria-hidden /> Free custom fit</span>}
               {settings.returns.enabled && <span className="inline-flex items-center gap-1"><RotateCcw size={13} aria-hidden /> {settings.returns.days}-day easy returns</span>}
               {settings.shipping.codEnabled && <span className="inline-flex items-center gap-1"><Banknote size={13} aria-hidden /> COD available</span>}
@@ -108,47 +107,47 @@ export default async function ProductPage({ params }: P) {
             <ShareButton title={p.name} />
           </div>
 
-          {p.modelInfo && <p className="mt-4 flex items-center gap-1.5 text-xs text-[#6E5C57]"><Ruler size={13} aria-hidden /> {p.modelInfo}</p>}
-          <details open className="mt-6 rounded-2xl bg-white p-5">
+          {p.modelInfo && <p className="mt-4 flex items-center gap-1.5 text-sm text-soft"><Ruler size={13} aria-hidden /> {p.modelInfo}</p>}
+          <details open className="mt-8 border-t border-line py-5">
             <summary className="cursor-pointer font-semibold">Description</summary>
-            <p className="mt-3 text-sm leading-relaxed text-[#58423F]">{p.description}</p>
+            <p className="mt-3 text-sm leading-relaxed text-soft">{p.description}</p>
           </details>
-          <details className="mt-3 rounded-2xl bg-white p-5">
+          <details className="border-t border-line py-5">
             <summary className="cursor-pointer font-semibold">Details & care</summary>
             <dl className="mt-3 grid grid-cols-2 gap-y-2 text-sm">
-              <dt className="text-[#6E5C57]">Fabric</dt>
+              <dt className="text-soft">Fabric</dt>
               <dd>{p.fabric}</dd>
               {p.work && (
                 <>
-                  <dt className="text-[#6E5C57]">Work</dt>
+                  <dt className="text-soft">Work</dt>
                   <dd>{p.work}</dd>
                 </>
               )}
               {p.pieces && (
                 <>
-                  <dt className="text-[#6E5C57]">In the set</dt>
+                  <dt className="text-soft">In the set</dt>
                   <dd>{p.pieces}</dd>
                 </>
               )}
-              <dt className="text-[#6E5C57]">Occasion</dt>
+              <dt className="text-soft">Occasion</dt>
               <dd>{p.occasion}</dd>
-              <dt className="text-[#6E5C57]">Dispatch</dt>
+              <dt className="text-soft">Dispatch</dt>
               <dd>{p.madeToOrder ? `Made to order, ${p.dispatchDays} working days` : "Ready to ship, 1–2 days"}</dd>
-              <dt className="text-[#6E5C57]">Care</dt>
+              <dt className="text-soft">Care</dt>
               <dd>{p.care}</dd>
-              <dt className="text-[#6E5C57]">SKU</dt>
+              <dt className="text-soft">SKU</dt>
               <dd className="font-mono text-xs">{p.slug.toUpperCase()}</dd>
             </dl>
           </details>
-          <details className="mt-3 rounded-2xl bg-white p-5">
+          <details className="border-t border-line py-5">
             <summary className="cursor-pointer font-semibold">Shipping, returns & alterations</summary>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[#58423F]">
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-soft">
               <li>Free shipping above {inr(settings.shipping.freeAbove)}. Delivery in 3–5 days after dispatch.</li>
               {settings.returns.enabled && <li>Standard sizes: return or exchange within {settings.returns.days} days of delivery.</li>}
               {p.customSize && <li>Custom-fit pieces aren&apos;t returnable, but we alter them free if the fit is off.</li>}
               <li>
                 Need help with size or styling?{" "}
-                <Link href="/appointments" className="font-semibold text-[#5A1A2B] hover:underline">
+                <Link href="/appointments" className="font-semibold text-wine hover:underline">
                   Book a free video call
                 </Link>
                 .
@@ -160,22 +159,22 @@ export default async function ProductPage({ params }: P) {
 
       <section id="reviews" className="mt-20 grid gap-10 md:grid-cols-[300px_1fr]">
         <div>
-          <h2 className="text-2xl font-bold">Reviews</h2>
+          <h2 className="text-2xl">Reviews</h2>
           <div className="mt-3 flex items-center gap-3">
-            <span className="text-5xl font-extrabold">{reviews.length ? rating.toFixed(1) : "—"}</span>
+            <span className="text-5xl font-medium">{reviews.length ? rating.toFixed(1) : "—"}</span>
             <div>
               <Stars value={rating} size={18} />
-              <p className="text-xs text-[#6E5C57]">{reviews.length} review{reviews.length === 1 ? "" : "s"}</p>
+              <p className="text-xs text-soft">{reviews.length} review{reviews.length === 1 ? "" : "s"}</p>
             </div>
           </div>
           <div className="mt-4 space-y-1.5">
             {dist.map((x) => (
               <div key={x.n} className="flex items-center gap-2 text-xs">
                 <span className="w-3">{x.n}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/5">
-                  <div className="h-full rounded-full bg-[#C49A55]" style={{ width: `${reviews.length ? (x.c / reviews.length) * 100 : 0}%` }} />
+                <div className="h-1.5 flex-1 bg-mist">
+                  <div className="h-full bg-wine" style={{ width: `${reviews.length ? (x.c / reviews.length) * 100 : 0}%` }} />
                 </div>
-                <span className="w-5 text-right text-[#A2918B]">{x.c}</span>
+                <span className="w-5 text-right text-soft">{x.c}</span>
               </div>
             ))}
           </div>
@@ -184,19 +183,19 @@ export default async function ProductPage({ params }: P) {
           </div>
         </div>
         <ul className="space-y-4">
-          {reviews.length === 0 && <li className="text-sm text-[#6E5C57]">No reviews yet. Be the first to tell us how it fits.</li>}
+          {reviews.length === 0 && <li className="text-sm text-soft">No reviews yet. Be the first to tell us how it fits.</li>}
           {reviews.map((r) => (
-            <li key={r.id} className="rounded-2xl bg-white p-5">
+            <li key={r.id} className="border border-line p-5">
               <div className="flex items-center justify-between">
                 <Stars value={r.rating} />
-                <span className="text-xs text-[#A2918B]">{r.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                <span className="text-xs text-soft">{r.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
               </div>
               {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
-              <p className="mt-1 text-sm text-[#58423F]">{r.body}</p>
+              <p className="mt-1 text-sm text-soft">{r.body}</p>
               <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="text-xs text-[#A2918B]">
+                <p className="text-xs text-soft">
                   {r.name}
-                  {r.verified && <span className="ml-1.5 rounded-full bg-[#ECFDF5] px-2 py-0.5 font-semibold text-[#065F46]"><BadgeCheck size={12} className="inline-block -mt-0.5" aria-hidden /> Verified buyer</span>}
+                  {r.verified && <span className="ml-1.5 bg-[#ECFDF5] px-2 py-0.5 font-semibold text-[#065F46]"><BadgeCheck size={12} className="inline-block -mt-0.5" aria-hidden /> Verified buyer</span>}
                 </p>
                 <HelpfulButton id={r.id} count={r.helpful} />
               </div>
@@ -209,8 +208,8 @@ export default async function ProductPage({ params }: P) {
 
       {related.length > 0 && (
         <section className="mt-20">
-          <h2 className="text-2xl font-bold">
-            You may also <span className="grad">love</span>
+          <h2 className="text-2xl">
+            You may also love
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-4">
             {related.map((r, i) => (

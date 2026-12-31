@@ -5,7 +5,6 @@ import { ArrowDown, ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useTransition } from "react";
 import { resetHomeBlock, saveHomeBlock } from "@/app/actions/admin";
 import type { FormState } from "@/app/actions/auth";
-import { SKIN } from "@/lib/data";
 import { SECTION_LABELS, type HomeConfig, type SectionKey } from "@/lib/home-types";
 import { Msg } from "./ui";
 
@@ -162,9 +161,7 @@ type H = { eyebrow: string; pre: string; word: string; sub: string };
 function HeadingFields<T extends H>({ v, set }: { v: T; set: (v: T) => void }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Text label="Small text above (eyebrow)" value={v.eyebrow} onChange={(x) => set({ ...v, eyebrow: x })} wide />
-      <Text label="Heading" value={v.pre} onChange={(x) => set({ ...v, pre: x })} />
-      <Text label="Highlighted word (gradient)" value={v.word} onChange={(x) => set({ ...v, word: x })} />
+      <Text label="Heading" value={[v.pre, v.word].filter(Boolean).join(" ")} onChange={(x) => set({ ...v, pre: x, word: "" })} wide />
       <Text label="Sub-heading" value={v.sub} onChange={(x) => set({ ...v, sub: x })} wide area />
     </div>
   );
@@ -179,9 +176,27 @@ function LinkFields({ v, set }: { v: { label: string; href: string }; set: (v: {
   );
 }
 
+/** Product rows shared by the carousels and the rail. */
+function PickRows({ noun, max, items, onChange, products }: { noun: string; max: number; items: { key: string; slug: string; image: string }[]; onChange: (v: { key: string; slug: string; image: string }[]) => void; products: PickProduct[] }) {
+  return (
+    <Rows
+      noun={noun}
+      items={items}
+      min={1}
+      max={max}
+      onChange={onChange}
+      make={() => ({ key: key(), slug: products[0]?.slug ?? "", image: "" })}
+      render={(it, s) => (
+        <div className="flex flex-wrap items-end gap-3">
+          <ProductSelect value={it.slug} onChange={(slug) => s({ ...it, slug })} products={products} />
+          <Media label="Different photo (blank = product photo)" value={it.image} onChange={(image) => s({ ...it, image })} />
+        </div>
+      )}
+    />
+  );
+}
+
 const key = () => Math.random().toString(36).slice(2, 8);
-const firstSlug = (p: PickProduct[], kinds?: string[]) => (kinds ? p.find((x) => kinds.includes(x.kind)) : p[0])?.slug ?? "";
-const SAREES = ["suit", "sharara", "anarkali", "palazzo", "coord", "kurta"];
 
 /* ------------------------------------------------------------------ */
 /* One collapsible card per block, each with its own Save               */
@@ -251,7 +266,6 @@ function Card<B extends Block>({ block, title, hint, initial, render, defaultOpe
 /* ------------------------------------------------------------------ */
 export function HomeEditor({ config, products }: { config: HomeConfig; products: PickProduct[] }) {
   const P = products;
-  const sel = (value: string, onChange: (v: string) => void, kinds?: string[]) => <ProductSelect value={value} onChange={onChange} products={P} kinds={kinds} />;
 
   return (
     <div className="space-y-4">
@@ -292,7 +306,7 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <input type="checkbox" checked={v.enabled} onChange={() => set({ ...v, enabled: !v.enabled })} className="accent-[#5A1A2B]" /> Show the bar
               </label>
-              <Text label="Text" value={v.text} onChange={(text) => set({ ...v, text })} wide />
+              <Text label="Messages (put | between them; they run across the bar)" value={v.text} onChange={(text) => set({ ...v, text })} wide />
               <Text label="Link (optional)" value={v.href} onChange={(href) => set({ ...v, href })} placeholder="/shop" />
               <Color label="Background" value={v.bg} onChange={(bg) => set({ ...v, bg })} />
             </div>
@@ -315,37 +329,10 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="nav"
         title="Store menu"
-        hint="header links on every page except the homepage, which links to its own sections"
+        hint="links next to Shop in the header, the first 4 show on desktop"
         initial={config.nav}
         render={(v, set) => <Rows noun="link" items={v.links} min={1} max={12} make={() => ({ label: "New link", href: "/shop" })} onChange={(links) => set({ links })} render={(it, s) => <LinkFields v={it} set={s} />} />}
       />
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card
-          block="intro"
-          title="Intro curtain"
-          initial={config.intro}
-          render={(v, set) => (
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={v.enabled} onChange={() => set({ enabled: !v.enabled })} className="accent-[#5A1A2B]" /> Show the brand loader when the homepage opens
-            </label>
-          )}
-        />
-        <Card
-          block="ticker"
-          title="Bottom ticker"
-          hint="shown on every store page"
-          initial={config.ticker}
-          render={(v, set) => (
-            <div className="space-y-3">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={v.enabled} onChange={() => set({ ...v, enabled: !v.enabled })} className="accent-[#5A1A2B]" /> Show the ticker
-              </label>
-              <Rows noun="message" items={v.items} min={1} max={20} make={() => "New message"} onChange={(items) => set({ ...v, items })} render={(it, s) => <input value={it} onChange={(e) => s(e.target.value)} className="input !py-1.5" />} />
-            </div>
-          )}
-        />
-      </div>
 
       <Card
         block="hero"
@@ -353,82 +340,27 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
         initial={config.hero}
         render={(v, set) => (
           <div className="grid gap-3 sm:grid-cols-2">
-            <Text label="Eyebrow" value={v.eyebrow} onChange={(x) => set({ ...v, eyebrow: x })} wide />
-            <Text label="Headline" value={v.title} onChange={(x) => set({ ...v, title: x })} />
-            <Text label="Highlighted words (gradient)" value={v.highlight} onChange={(x) => set({ ...v, highlight: x })} />
-            <Text label="Right-side line" value={v.aside} onChange={(x) => set({ ...v, aside: x })} />
-            <Text label="Right-side small text" value={v.asideSub} onChange={(x) => set({ ...v, asideSub: x })} />
+            <Text label="Headline" value={v.title} onChange={(title) => set({ ...v, title })} wide />
+            <Text label="Line under it" value={v.sub} onChange={(sub) => set({ ...v, sub })} wide />
             <Text label="Main button label" value={v.cta1Label} onChange={(x) => set({ ...v, cta1Label: x })} />
-            <Text label="Main button link" value={v.cta1Href} onChange={(x) => set({ ...v, cta1Href: x })} placeholder="#look or /shop" />
+            <Text label="Main button link" value={v.cta1Href} onChange={(x) => set({ ...v, cta1Href: x })} placeholder="/shop" />
             <Text label="Second button label (blank hides it)" value={v.cta2Label} onChange={(x) => set({ ...v, cta2Label: x })} />
             <Text label="Second button link" value={v.cta2Href} onChange={(x) => set({ ...v, cta2Href: x })} />
             <div className="sm:col-span-2">
-              <Media label="Background photo (blank = illustrated showroom with the first looks' models)" value={v.image} onChange={(x) => set({ ...v, image: x })} />
+              <Media label="Photo to show instead of the showroom film (blank = film)" value={v.image} onChange={(x) => set({ ...v, image: x })} />
             </div>
           </div>
         )}
       />
 
       <Card
-        block="look"
-        title={SECTION_LABELS.look}
-        hint="each look = a suit + the pieces pinned on the model"
-        initial={config.look}
+        block="styles"
+        title={SECTION_LABELS.styles}
+        hint="tiles come from your categories"
+        initial={config.styles}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <Rows
-              noun="look"
-              items={v.looks}
-              min={1}
-              max={12}
-              onChange={(looks) => set({ ...v, looks })}
-              make={() => {
-                const s = firstSlug(P, SAREES);
-                return { key: key(), slug: s, blouse: "#74233A", skin: 0, image: "", pieces: [{ slug: s, x: 50, y: 50 }] };
-              }}
-              render={(l, s) => (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-end gap-3">
-                    {sel(l.slug, (slug) => s({ ...l, slug, pieces: l.pieces.map((p, i) => (i === 0 && p.slug === l.slug ? { ...p, slug } : p)) }), SAREES)}
-                    <Color label="Dupatta" value={l.blouse} onChange={(blouse) => s({ ...l, blouse })} />
-                    <div>
-                      <span className="label">Skin tone</span>
-                      <div className="flex gap-1">
-                        {SKIN.map((c, k) => (
-                          <button key={c} type="button" onClick={() => s({ ...l, skin: k })} className={"h-7 w-7 rounded-full " + (l.skin === k ? "ring-2 ring-[#5A1A2B] ring-offset-1" : "")} style={{ background: c }} aria-label={"Skin tone " + (k + 1)} />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <Media label="Model photo (transparent PNG cut-out works best)" value={l.image} onChange={(image) => s({ ...l, image })} />
-                  <details>
-                    <summary className="cursor-pointer text-xs font-semibold text-[#5A1A2B]">Pieces on this look ({l.pieces.length}) — hotspot position in % of the figure</summary>
-                    <div className="mt-2">
-                      <Rows
-                        noun="piece"
-                        items={l.pieces}
-                        min={1}
-                        max={8}
-                        onChange={(pieces) => s({ ...l, pieces })}
-                        make={() => ({ slug: firstSlug(P, ["jewellery"]), x: 50, y: 50 })}
-                        render={(pc, sp) => (
-                          <div className="flex flex-wrap items-center gap-2">
-                            {sel(pc.slug, (slug) => sp({ ...pc, slug }))}
-                            <label className="text-xs">
-                              x <input type="number" min={0} max={100} value={pc.x} onChange={(e) => sp({ ...pc, x: Number(e.target.value) })} className="input !w-16 !px-2 !py-1" />
-                            </label>
-                            <label className="text-xs">
-                              y <input type="number" min={0} max={100} value={pc.y} onChange={(e) => sp({ ...pc, y: Number(e.target.value) })} className="input !w-16 !px-2 !py-1" />
-                            </label>
-                          </div>
-                        )}
-                      />
-                    </div>
-                  </details>
-                </div>
-              )}
-            />
           </>
         )}
       />
@@ -436,25 +368,12 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="pick"
         title={SECTION_LABELS.pick}
+        hint="products to show first"
         initial={config.pick}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <Rows
-              noun="card"
-              items={v.items}
-              min={1}
-              max={16}
-              onChange={(items) => set({ ...v, items })}
-              make={() => ({ key: key(), slug: firstSlug(P, SAREES), card: "#5A1A2B", image: "" })}
-              render={(it, s) => (
-                <div className="flex flex-wrap items-end gap-3">
-                  {sel(it.slug, (slug) => s({ ...it, slug }))}
-                  <Color label="Card colour" value={it.card} onChange={(card) => s({ ...it, card })} />
-                  <Media label="Cut-out photo" value={it.image} onChange={(image) => s({ ...it, image })} />
-                </div>
-              )}
-            />
+            <PickRows noun="suit" max={16} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
           </>
         )}
       />
@@ -462,7 +381,7 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="lookbook"
         title={SECTION_LABELS.lookbook}
-        hint="hidden while empty · 5 looks fill the grid best"
+        hint="hidden while empty, 3 photos work best"
         initial={config.lookbook}
         render={(v, set) => (
           <>
@@ -489,25 +408,12 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="rack"
         title={SECTION_LABELS.rack}
-        hint="filter chips come from each product's type"
+        hint="the first 14 hang on the rail"
         initial={config.rack}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <Rows
-              noun="garment"
-              items={v.items}
-              min={1}
-              max={40}
-              onChange={(items) => set({ ...v, items })}
-              make={() => ({ key: key(), slug: firstSlug(P), image: "" })}
-              render={(it, s) => (
-                <div className="flex flex-wrap items-end gap-3">
-                  {sel(it.slug, (slug) => s({ ...it, slug }), ["suit", "sharara", "anarkali", "palazzo", "coord", "kurta", "dupatta"])}
-                  <Media label="Cut-out photo" value={it.image} onChange={(image) => s({ ...it, image })} />
-                </div>
-              )}
-            />
+            <PickRows noun="suit" max={40} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
           </>
         )}
       />
@@ -515,34 +421,24 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="muses"
         title={SECTION_LABELS.muses}
-        hint="also used for the moving tiles in Feel the Drape"
+        hint="your latest pieces"
         initial={config.muses}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <div>
-              <p className="label">Scrolling line under the cards (phrases are separated by a small star; leave empty to hide)</p>
-              <Rows noun="phrase" items={v.marquee} max={8} make={() => "New phrase"} onChange={(marquee) => set({ ...v, marquee })} render={(it, s) => <input value={it} onChange={(e) => s(e.target.value)} className="input !py-1.5" />} />
-            </div>
-            <Rows
-              noun="muse"
-              items={v.items}
-              min={1}
-              max={16}
-              onChange={(items) => set({ ...v, items })}
-              make={() => ({ key: key(), slug: firstSlug(P, SAREES), bg: "#F5E6C4", tag: "Festive", image: "" })}
-              render={(it, s) => (
-                <div className="flex flex-wrap items-end gap-3">
-                  {sel(it.slug, (slug) => s({ ...it, slug }))}
-                  <Color label="Card background" value={it.bg} onChange={(bg) => s({ ...it, bg })} />
-                  <label>
-                    <span className="label">Tag</span>
-                    <input value={it.tag} onChange={(e) => s({ ...it, tag: e.target.value })} className="input !w-36 !py-1.5" />
-                  </label>
-                  <Media label="Photo" value={it.image} onChange={(image) => s({ ...it, image })} />
-                </div>
-              )}
-            />
+            <PickRows noun="suit" max={16} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
+          </>
+        )}
+      />
+
+      <Card
+        block="occasions"
+        title={SECTION_LABELS.occasions}
+        hint="links come from the occasion set on each product"
+        initial={config.occasions}
+        render={(v, set) => (
+          <>
+            <HeadingFields v={v} set={set} />
           </>
         )}
       />
@@ -550,7 +446,7 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="spotlight"
         title={SECTION_LABELS.spotlight}
-        hint="hidden while empty · 3 steps work best"
+        hint="hidden while empty, 3 steps work best"
         initial={config.spotlight}
         render={(v, set) => (
           <>
@@ -560,13 +456,11 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
               items={v.items}
               max={5}
               onChange={(items) => set({ ...v, items })}
-              make={() => ({ key: key(), image: "", title: "", text: "", slug: "" })}
+              make={() => ({ key: key(), title: "", text: "" })}
               render={(it, s) => (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3">
                   <Text label="Title" value={it.title} onChange={(title) => s({ ...it, title })} />
-                  <Text label="Text" value={it.text} onChange={(text) => s({ ...it, text })} wide area />
-                  <Media label="Model photo (portrait 4:5, required)" value={it.image} onChange={(image) => s({ ...it, image })} />
-                  <OptionalProduct value={it.slug} onChange={(slug) => s({ ...it, slug })} products={P} />
+                  <Text label="Text" value={it.text} onChange={(text) => s({ ...it, text })} area />
                 </div>
               )}
             />
@@ -575,49 +469,14 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       />
 
       <Card
-        block="drape"
-        title={SECTION_LABELS.drape}
-        initial={config.drape}
+        block="visit"
+        title={SECTION_LABELS.visit}
+        hint="stores come from Admin → Stores"
+        initial={config.visit}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Media label="Video (MP4/WebM, plays muted on loop)" video value={v.video} onChange={(video) => set({ ...v, video })} />
-              <Media label="Or a still photo" value={v.image} onChange={(image) => set({ ...v, image })} />
-              <Text label="Button label" value={v.cta} onChange={(cta) => set({ ...v, cta })} />
-            </div>
-            <p className="text-xs font-semibold text-[#58423F]">Products added by the button (first one also dresses the animated model)</p>
-            <Rows noun="product" items={v.items} min={1} max={6} onChange={(items) => set({ ...v, items })} make={() => ({ key: key(), slug: firstSlug(P, SAREES), image: "" })} render={(it, s) => sel(it.slug, (slug) => s({ ...it, slug }))} />
-          </>
-        )}
-      />
-
-      <Card
-        block="reels"
-        title={SECTION_LABELS.reels}
-        initial={config.reels}
-        render={(v, set) => (
-          <>
-            <HeadingFields v={v} set={set} />
-            <Rows
-              noun="reel"
-              items={v.items}
-              min={1}
-              max={12}
-              onChange={(items) => set({ ...v, items })}
-              make={() => ({ key: key(), slug: firstSlug(P, SAREES), desc: "", from: "#4C0519", to: "#4A1422", image: "" })}
-              render={(it, s) => (
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-end gap-3">
-                    {sel(it.slug, (slug) => s({ ...it, slug }))}
-                    <Color label="Backdrop from" value={it.from} onChange={(from) => s({ ...it, from })} />
-                    <Color label="to" value={it.to} onChange={(to) => s({ ...it, to })} />
-                    <Media label="Story photo (9:16)" value={it.image} onChange={(image) => s({ ...it, image })} />
-                  </div>
-                  <input value={it.desc} onChange={(e) => s({ ...it, desc: e.target.value })} placeholder="Story caption" className="input !py-1.5" />
-                </div>
-              )}
-            />
+            <Media label="Showroom photo" value={v.image} onChange={(image) => set({ ...v, image })} />
           </>
         )}
       />
@@ -625,28 +484,13 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="bridal"
         title={SECTION_LABELS.bridal}
+        hint="links to the Shaadi edit category"
         initial={config.bridal}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Text label="Button label" value={v.cta} onChange={(cta) => set({ ...v, cta })} />
-            </div>
-            <Rows
-              noun="wedding suit"
-              items={v.items}
-              min={1}
-              max={12}
-              onChange={(items) => set({ ...v, items })}
-              make={() => ({ key: key(), slug: firstSlug(P, SAREES), bg: "#E9D5C0", image: "" })}
-              render={(it, s) => (
-                <div className="flex flex-wrap items-end gap-3">
-                  {sel(it.slug, (slug) => s({ ...it, slug }), SAREES)}
-                  <Color label="Arch background" value={it.bg} onChange={(bg) => s({ ...it, bg })} />
-                  <Media label="Photo" value={it.image} onChange={(image) => s({ ...it, image })} />
-                </div>
-              )}
-            />
+            <Text label="Link label" value={v.cta} onChange={(cta) => set({ ...v, cta })} />
+            <PickRows noun="wedding suit" max={12} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
           </>
         )}
       />

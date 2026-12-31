@@ -21,10 +21,10 @@ export default async function Page() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="account-tiles">
         {tiles.map((t) => (
           <Link key={t.k} href={t.href} className="card !p-4 transition hover:-translate-y-0.5">
-            <span className="text-[#5A1A2B]">{t.icon}</span>
-            <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#A2918B]">{t.k}</p>
-            <p className="text-2xl font-extrabold">{t.v}</p>
-            <p className="text-xs capitalize text-[#6E5C57]">{t.sub}</p>
+            <span className="text-wine">{t.icon}</span>
+            <p className="mt-2 text-xs font-semibold text-soft">{t.k}</p>
+            <p className="text-2xl font-medium">{t.v}</p>
+            <p className="text-xs capitalize text-soft">{t.sub}</p>
           </Link>
         ))}
       </div>

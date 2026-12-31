@@ -1,6 +1,5 @@
 "use client";
 
-import { Sparkle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -35,41 +34,54 @@ export function Countdown({ to, prefix = "Ends in " }: { to: string; prefix?: st
 export type { Announcement } from "@/lib/home-types";
 import type { Announcement } from "@/lib/home-types";
 
-export function AnnouncementBar({ a, fixed = false }: { a: Announcement; fixed?: boolean }) {
+/** Copies per half of the track. Two equal halves make the loop seamless. */
+const COPIES = 6;
+
+/** "One | Two" or "One. Two." become separate messages. "Rs. 500" stays in one piece. */
+function messages(text: string) {
+  return text
+    .split(/\s*\|\s*|\.\s+(?=[A-Z])/)
+    .map((t) => t.trim().replace(/\.$/, ""))
+    .filter(Boolean);
+}
+
+/** Moving strip at the top of the store. It pauses on hover and focus, and stands still under reduced motion. */
+export function AnnouncementBar({ a }: { a: Announcement }) {
   if (!a) return null;
-  const body = (
-    <>
-      <span className="font-semibold">{a.text}</span>
-      {a.endsAt && (
-        <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-bold">
-          <Countdown to={a.endsAt} />
-        </span>
-      )}
-    </>
-  );
-  // endless strip like the bottom ticker: two identical halves slide by -50%
-  const strip = (
-    <div className="marquee-ann flex w-max whitespace-nowrap group-hover:[animation-play-state:paused]">
+  const list = messages(a.text);
+  if (!list.length) return null;
+  const chars = list.reduce((n, t) => n + t.length + 9, 0) + (a.endsAt ? 26 : 0);
+
+  const track = (
+    <span className="ann-track" style={{ animationDuration: `${Math.round(Math.max(chars * COPIES * 0.17, 30))}s` }}>
       {[0, 1].map((half) => (
-        <div key={half} className="flex" aria-hidden={half === 1}>
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="flex shrink-0 items-center px-6">
-              {body}
-              <Sparkle size={10} className="ml-12 fill-[#D4B06A] text-[#D4B06A]" aria-hidden />
+        <span key={half} className="ann-half" aria-hidden={half === 1 || undefined}>
+          {Array.from({ length: COPIES }, (_, c) => (
+            <span key={c} className="ann-set" aria-hidden={c > 0 || undefined}>
+              {list.map((t, i) => (
+                <span key={i} className="ann-item">
+                  {t}
+                </span>
+              ))}
+              {a.endsAt && (
+                <span className="ann-item font-semibold">
+                  <Countdown to={a.endsAt} />
+                </span>
+              )}
             </span>
           ))}
-        </div>
+        </span>
       ))}
-    </div>
+    </span>
   );
   return (
-    <div className={"z-[80] flex h-9 items-center overflow-hidden text-xs text-white " + (fixed ? "fixed inset-x-0 top-0" : "relative")} style={{ background: a.bg }} data-testid="announcement">
+    <div data-testid="announcement" className="ann" style={{ background: a.bg }}>
       {a.href ? (
-        <Link href={a.href} className="group block w-full" aria-label={a.text}>
-          {strip}
+        <Link href={a.href} className="ann-row">
+          {track}
         </Link>
       ) : (
-        <div className="group w-full">{strip}</div>
+        <div className="ann-row">{track}</div>
       )}
     </div>
   );

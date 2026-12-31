@@ -8,8 +8,8 @@ export default function Page() {
   return (
     <>
       <PageTracker />
-      <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-6xl">
-        Your <span className="grad">cart</span>
+      <h1 className="mt-6 text-[2rem] md:text-[2.75rem]">
+        Your cart
       </h1>
       <CartPage />
     </>

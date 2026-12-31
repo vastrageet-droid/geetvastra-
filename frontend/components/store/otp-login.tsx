@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -116,7 +115,7 @@ export function OtpLogin({ mode, next, onDone, heading = "Log in with your mobil
   }
 
   if (mode === "off")
-    return <p className="rounded-xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">Mobile login isn&apos;t set up yet. Please contact us to complete your order.</p>;
+    return <p className="bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">Mobile login isn&apos;t set up yet. Please contact us to complete your order.</p>;
 
   return (
     <div className="space-y-4">
@@ -134,28 +133,28 @@ export function OtpLogin({ mode, next, onDone, heading = "Log in with your mobil
             }}
             className="space-y-4"
           >
-            <p className="text-lg font-bold">{heading}</p>
+            <p className="text-lg font-semibold">{heading}</p>
             <label className="block">
               <span className="label">Mobile number</span>
-              <div className="flex items-center rounded-2xl bg-white ring-1 ring-black/10 focus-within:ring-2 focus-within:ring-[#5A1A2B]">
-                <span className="pl-4 pr-2 text-sm font-semibold text-[#6E5C57]">+91</span>
+              <div className="flex items-center bg-white ring-1 ring-line focus-within:ring-2 focus-within:ring-wine">
+                <span className="pl-4 pr-2 text-sm font-semibold text-soft">+91</span>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                   inputMode="numeric"
                   autoComplete="tel-national"
                   placeholder="98765 43210"
-                  className="h-12 min-w-0 flex-1 bg-transparent pr-4 text-base tracking-wide outline-none"
+                  className="h-12 min-w-0 flex-1 bg-transparent pr-4 text-base outline-none"
                   aria-label="Mobile number"
                   name="phone"
                 />
               </div>
             </label>
-            {error && <p className="rounded-xl bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">{error}</p>}
+            {error && <p className="bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">{error}</p>}
             <button disabled={busy} className="btn-pink w-full justify-center disabled:opacity-50">
-              {busy ? "Sending code…" : "Send OTP"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+              {busy ? "Sending code…" : "Send OTP"}
             </button>
-            <p className="text-center text-xs text-[#A2918B]">We&apos;ll text you a 6-digit code. New here? Your account is created automatically.</p>
+            <p className="text-center text-xs text-soft">We&apos;ll text you a 6-digit code. New here? Your account is created automatically.</p>
           </motion.form>
         )}
 
@@ -171,16 +170,16 @@ export function OtpLogin({ mode, next, onDone, heading = "Log in with your mobil
             }}
             className="space-y-4"
           >
-            <p className="text-lg font-bold">Enter the code</p>
-            <p className="text-sm text-[#6E5C57]">
+            <p className="text-lg font-semibold">Enter the code</p>
+            <p className="text-sm text-soft">
               Sent to +91 {phone.slice(0, 5)} {phone.slice(5)} ·{" "}
-              <button type="button" onClick={() => (setStep("phone"), setError(null))} className="font-semibold text-[#5A1A2B]">
+              <button type="button" onClick={() => (setStep("phone"), setError(null))} className="font-semibold text-wine">
                 Change
               </button>
             </p>
             {devCode && (
-              <p className="rounded-xl bg-[#FFFBEB] px-4 py-2.5 text-sm text-[#92400E]" data-testid="dev-otp">
-                Development mode — no SMS is sent. Your code is <b className="font-mono tracking-widest">{devCode}</b>
+              <p className="bg-[#FFFBEB] px-4 py-2.5 text-sm text-[#92400E]" data-testid="dev-otp">
+                Development mode — no SMS is sent. Your code is <b className="font-mono">{devCode}</b>
               </p>
             )}
             <input
@@ -193,17 +192,17 @@ export function OtpLogin({ mode, next, onDone, heading = "Log in with your mobil
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="••••••"
-              className="h-14 w-full rounded-2xl bg-white text-center font-mono text-2xl tracking-[0.6em] outline-none ring-1 ring-black/10 focus:ring-2 focus:ring-[#5A1A2B]"
+              className="h-14 w-full bg-white text-center font-mono text-2xl outline-none ring-1 ring-line focus:ring-2 focus:ring-wine"
               aria-label="One-time code"
               name="otp"
             />
-            {error && <p className="rounded-xl bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">{error}</p>}
+            {error && <p className="bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">{error}</p>}
             <button disabled={busy || code.length !== 6} className="btn-pink w-full justify-center disabled:opacity-50">
-              {busy ? "Verifying…" : "Verify & continue"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+              {busy ? "Verifying…" : "Verify & continue"}
             </button>
-            <p className="text-center text-xs text-[#6E5C57]">
+            <p className="text-center text-xs text-soft">
               Didn&apos;t get it?{" "}
-              <button type="button" disabled={wait > 0 || busy} onClick={send} className="font-semibold text-[#5A1A2B] disabled:text-[#A2918B]">
+              <button type="button" disabled={wait > 0 || busy} onClick={send} className="font-semibold text-wine disabled:text-soft">
                 {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
               </button>
             </p>
@@ -228,7 +227,7 @@ function ProfileStep({ onDone }: { onDone: () => void }) {
   }, undefined);
   return (
     <form action={action} className="space-y-4">
-      <p className="text-lg font-bold">You&apos;re in! What should we call you?</p>
+      <p className="text-lg font-semibold">You&apos;re in! What should we call you?</p>
       <label className="block">
         <span className="label">Full name</span>
         <input name="name" required autoComplete="name" className="input" />
@@ -237,9 +236,9 @@ function ProfileStep({ onDone }: { onDone: () => void }) {
         <span className="label">Email (optional, for order updates)</span>
         <input name="email" type="email" autoComplete="email" className="input" />
       </label>
-      {s?.error && <p className="rounded-xl bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">{s.error}</p>}
+      {s?.error && <p className="bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">{s.error}</p>}
       <button disabled={pending} className="btn-pink w-full justify-center disabled:opacity-50">
-        {pending ? "Saving…" : "Continue"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+        {pending ? "Saving…" : "Continue"}
       </button>
     </form>
   );

@@ -20,7 +20,7 @@ export function CancelOrderButton({ number }: { number: string }) {
           router.refresh();
         });
       }}
-      className="rounded-full border border-[#B91C1C]/30 px-4 py-2 text-sm font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50"
+      className="border border-[#B91C1C]/30 px-4 py-2 text-sm font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50"
     >
       {pending ? "Cancelling…" : "Cancel order"}
     </button>

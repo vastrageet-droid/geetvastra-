@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageTracker, ProductCard } from "@/components/store/ui";
@@ -13,8 +12,8 @@ export default async function Page() {
     return (
       <div className="mx-auto max-w-7xl">
         <PageTracker />
-        <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-6xl">
-          Your <span className="grad">wishlist</span>
+        <h1 className="mt-6 text-[2rem] md:text-[2.75rem]">
+          Your wishlist
         </h1>
         <GuestWishlist />
       </div>
@@ -22,16 +21,16 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-7xl">
       <PageTracker />
-      <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-6xl">
-        Your <span className="grad">wishlist</span>
+      <h1 className="mt-6 text-[2rem] md:text-[2.75rem]">
+        Your wishlist
       </h1>
-      <p className="mt-2 text-sm text-[#6E5C57]">{ordered.length} saved piece{ordered.length === 1 ? "" : "s"}</p>
+      <p className="mt-2 text-sm text-soft">{ordered.length} saved piece{ordered.length === 1 ? "" : "s"}</p>
       {ordered.length === 0 ? (
         <div className="card mt-8 text-center">
           <p className="text-lg font-semibold">Nothing saved yet.</p>
-          <p className="mt-1 text-sm text-[#6E5C57]">Tap the heart on any suit to keep it here.</p>
+          <p className="mt-1 text-sm text-soft">Tap the heart on any suit to keep it here.</p>
           <Link href="/shop" className="btn-pink mt-5">
-            Explore suits <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+            Explore suits
           </Link>
         </div>
       ) : (

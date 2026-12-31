@@ -31,25 +31,25 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <article className="mx-auto mt-8 max-w-6xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <Link href="/journal" className="inline-flex items-center gap-1 text-sm font-semibold text-[#6E5C57] hover:text-[#5A1A2B]">
+      <Link href="/journal" className="inline-flex items-center gap-1 text-sm font-semibold text-soft hover:text-wine">
         <ArrowLeft size={14} aria-hidden /> Journal
       </Link>
       <header className="mx-auto mt-4 max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#5A1A2B]">
+        <p className="text-xs font-semibold text-wine">
           {p.type === "lookbook" ? "Lookbook" : "Guide"} · {p.publishedAt?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
         </p>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight md:text-5xl" data-testid="post-title">
+        <h1 className="mt-3 text-[2rem] md:text-[2.75rem]" data-testid="post-title">
           {p.title}
         </h1>
-        <p className="mt-3 text-lg text-[#6E5C57]">{p.excerpt}</p>
+        <p className="mt-3 text-lg text-soft">{p.excerpt}</p>
       </header>
-      <JournalCover cover={p.cover} title={p.title} className="mx-auto mt-8 aspect-[16/7] max-w-5xl rounded-3xl" />
+      <JournalCover cover={p.cover} title={p.title} className="mx-auto mt-8 aspect-[16/7] max-w-5xl" />
       <div className="mx-auto mt-10 max-w-2xl">
         <Markdown text={p.body} />
       </div>
       {ordered.length > 0 && (
         <section className="mt-16">
-          <h2 className="text-3xl font-extrabold tracking-tight">{p.type === "lookbook" ? "Shop the look" : "Pieces from this guide"}</h2>
+          <h2 className="text-2xl">{p.type === "lookbook" ? "Shop the look" : "Pieces from this guide"}</h2>
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
             {ordered.map((x, i) => (
               <ProductCard key={x.id} p={x} wished={wished.includes(x.id)} i={i} />

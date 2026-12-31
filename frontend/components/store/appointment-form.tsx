@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarCheck, Store, Video } from "lucide-react";
+import { CalendarCheck, Store, Video } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { bookAppointment, cancelMyAppointment, takenSlots } from "@/app/actions/appointments";
 import { APPT_PURPOSES, APPT_SLOTS, apptDateOk, istDate } from "@/lib/appointments";
@@ -27,9 +27,9 @@ export function AppointmentForm({ name, phone, stores }: { name: string; phone: 
   if (msg?.ok)
     return (
       <div className="card text-center" data-testid="appt-done">
-        <CalendarCheck size={44} className="mx-auto text-[#5A1A2B]" aria-hidden />
-        <p className="mt-2 text-xl font-bold">Request received</p>
-        <p className="mt-1 text-sm text-[#6E5C57]">
+        <CalendarCheck size={44} className="mx-auto text-wine" aria-hidden />
+        <p className="mt-2 text-xl font-semibold">Request received</p>
+        <p className="mt-1 text-sm text-soft">
           {mode === "video" ? "Our stylist will WhatsApp you a video-call link" : "We'll confirm your store visit on WhatsApp"} for {new Date(date + "T12:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })} at {slot}.
         </p>
       </div>
@@ -70,12 +70,12 @@ export function AppointmentForm({ name, phone, stores }: { name: string; phone: 
             type="button"
             disabled={k === "store" && !stores.length}
             onClick={() => setMode(k)}
-            className={"rounded-2xl p-4 text-left ring-2 transition disabled:opacity-40 " + (mode === k ? "bg-[#F5ECE8] ring-[#5A1A2B]" : "bg-white ring-black/5")}
+            className={"p-4 text-left ring-2 transition disabled:opacity-40 " + (mode === k ? "bg-mist ring-wine" : "bg-white ring-line")}
           >
             <p className="flex items-center gap-2 font-semibold">
-              <Icon size={17} className="text-[#5A1A2B]" aria-hidden /> {t}
+              <Icon size={17} className="text-wine" aria-hidden /> {t}
             </p>
-            <p className="mt-0.5 line-clamp-2 text-xs text-[#6E5C57]">{d}</p>
+            <p className="mt-0.5 line-clamp-2 text-xs text-soft">{d}</p>
           </button>
         ))}
       </div>
@@ -122,7 +122,7 @@ export function AppointmentForm({ name, phone, stores }: { name: string; phone: 
                   type="button"
                   disabled={!date || !!dateErr || busy}
                   onClick={() => setSlot(t)}
-                  className={"rounded-xl px-2 py-2 text-xs font-semibold disabled:opacity-35 " + (slot === t ? "bg-[#2B1018] text-white" : "bg-[#FAF6EF] hover:bg-black/10") + (busy ? " line-through" : "")}
+                  className={"px-2 py-2 text-xs font-semibold disabled:opacity-35 " + (slot === t ? "bg-wine text-white" : "bg-mist hover:bg-line") + (busy ? " line-through" : "")}
                 >
                   {t}
                 </button>
@@ -136,14 +136,14 @@ export function AppointmentForm({ name, phone, stores }: { name: string; phone: 
         </label>
       </div>
       {msg?.error && (
-        <p className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]" role="alert">
+        <p className="bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]" role="alert">
           {msg.error}
         </p>
       )}
       <button disabled={pending || !date || !slot || !!dateErr} className="btn-pink w-full justify-center disabled:opacity-40">
-        {pending ? "Booking…" : "Request appointment"} <span className="knob"><ArrowRight size={15} strokeWidth={2.5} /></span>
+        {pending ? "Booking…" : "Request appointment"}
       </button>
-      <p className="text-center text-xs text-[#A2918B]">Free, no obligation to buy. Mon–Sat, 11 AM to 7 PM.</p>
+      <p className="text-center text-xs text-soft">Free, no obligation to buy. Mon–Sat, 11 AM to 7 PM.</p>
     </form>
   );
 }
@@ -151,7 +151,7 @@ export function AppointmentForm({ name, phone, stores }: { name: string; phone: 
 export function CancelAppointment({ id }: { id: number }) {
   const [pending, start] = useTransition();
   return (
-    <button disabled={pending} onClick={() => start(() => cancelMyAppointment(id))} className="text-xs font-semibold text-[#A2918B] hover:text-[#B91C1C] disabled:opacity-50">
+    <button disabled={pending} onClick={() => start(() => cancelMyAppointment(id))} className="text-xs font-semibold text-soft hover:text-[#B91C1C] disabled:opacity-50">
       {pending ? "Cancelling…" : "Cancel"}
     </button>
   );
