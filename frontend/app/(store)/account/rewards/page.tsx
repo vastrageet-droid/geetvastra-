@@ -43,7 +43,7 @@ export default async function Page() {
                 <span>
                   <b className="font-semibold">{REASON[h.reason] ?? h.reason}</b>
                   {h.note && <span className="text-soft"> · {h.note}</span>}
-                  <span className="block text-xs text-soft">{h.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}</span>
+                  <span className="block text-xs text-soft">{h.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })}</span>
                 </span>
                 <span className={"font-semibold " + (h.points >= 0 ? "text-[#15803D]" : "text-[#B91C1C]")}>
                   {h.points >= 0 ? "+" : ""}
@@ -69,7 +69,7 @@ export default async function Page() {
                 <span>
                   <b className="font-mono">{g.code}</b> to {g.recipientName}
                   <span className="block text-xs text-soft">
-                    {g.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })} · {g.status === "unpaid" ? "awaiting payment" : `balance ${inr(g.balance)}`}
+                    {g.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })} · {g.status === "unpaid" ? "awaiting payment" : `balance ${inr(g.balance)}`}
                   </span>
                 </span>
                 <span className="font-semibold">{inr(g.initial)}</span>

@@ -496,13 +496,14 @@ export type BuyProduct = ArtProduct & { id: number; line: string; price: number;
 
 /** Working days from today, skipping Sundays. */
 function dispatchDate(days: number) {
-  const d = new Date();
+  // Count from today's date in India, so the server (UTC) and the browser always agree.
+  const d = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) + "T00:00:00Z");
   let n = days;
   while (n > 0) {
-    d.setDate(d.getDate() + 1);
-    if (d.getDay() !== 0) n--;
+    d.setUTCDate(d.getUTCDate() + 1);
+    if (d.getUTCDay() !== 0) n--;
   }
-  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  return d.toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 }
 
 export function BuyBox({ p }: { p: BuyProduct }) {

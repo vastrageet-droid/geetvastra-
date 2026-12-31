@@ -188,7 +188,7 @@ export default async function ProductPage({ params }: P) {
             <li key={r.id} className="border border-line p-5">
               <div className="flex items-center justify-between">
                 <Stars value={r.rating} />
-                <span className="text-xs text-soft">{r.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                <span className="text-xs text-soft">{r.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" })}</span>
               </div>
               {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
               <p className="mt-1 text-sm text-soft">{r.body}</p>

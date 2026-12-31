@@ -34,7 +34,7 @@ export default async function Page() {
                   {r.type === "exchange" ? "Exchange" : "Return"} · Order {number}
                 </Link>
                 <p className="text-xs text-soft">
-                  {r.reason} · requested {r.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })} · order total {inr(total)}
+                  {r.reason} · requested {r.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })} · order total {inr(total)}
                 </p>
                 {r.pickupAwb && (
                   <p className="mt-1 text-xs">

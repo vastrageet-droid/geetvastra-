@@ -11,7 +11,7 @@ export default async function Invoice({ params }: { params: Promise<{ number: st
   const taxable = o.total - o.shipping - o.tax;
   // Prices are tax-inclusive by default: show the GST that is already inside them.
   const includedGst = tax.inclusive && tax.percent ? Math.round(taxable - taxable / (1 + tax.percent / 100)) : 0;
-  const date = o.createdAt.toLocaleDateString("en-IN", { dateStyle: "long" });
+  const date = o.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long" });
 
   return (
     <main className="mx-auto my-10 max-w-3xl bg-white p-10 text-sm text-[#2B1018] shadow-xl print:my-0 print:shadow-none">

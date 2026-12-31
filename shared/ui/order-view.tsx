@@ -43,7 +43,7 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
             <p className="text-lg font-bold">Order {o.number}</p>
             <StatusBadge status={o.status} />
           </div>
-          <p className="text-xs text-[#765F67]">Placed {o.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
+          <p className="text-xs text-[#765F67]">Placed {o.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</p>
           {!stopped ? (
             <ol className="mt-6 grid grid-cols-5 gap-1">
               {STEPS.map((s, i) => (
@@ -101,7 +101,7 @@ export function OrderView({ o, shipment: sh, payNow }: { o: Order; shipment: Shi
           <ol className="space-y-3 border-l-2 border-black/10 pl-4 text-sm">
             {[...o.events].reverse().map((e) => (
               <li key={e.id}>
-                <StatusBadge status={e.status} /> <span className="ml-1 text-xs text-[#765F67]">{e.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
+                <StatusBadge status={e.status} /> <span className="ml-1 text-xs text-[#765F67]">{e.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</span>
                 {e.note && <p className="mt-0.5 text-[#5B464D]">{e.note}</p>}
               </li>
             ))}

@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
               <JournalCover cover={p.cover} title={p.title} i={i} className="aspect-[4/3]" />
               <div className="pt-4">
                 <p className="text-sm text-soft">
-                  {p.type === "lookbook" ? "Lookbook" : "Guide"}, {p.publishedAt?.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  {p.type === "lookbook" ? "Lookbook" : "Guide"}, {p.publishedAt?.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" })}
                 </p>
                 <p className="mt-1 text-lg font-semibold leading-snug group-hover:text-wine">{p.title}</p>
                 <p className="mt-1 line-clamp-2 text-sm text-soft">{p.excerpt}</p>

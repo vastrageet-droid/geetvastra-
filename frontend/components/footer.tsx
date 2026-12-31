@@ -39,7 +39,7 @@ export function Footer({ data }: { data: FooterData }) {
         </div>
       </div>
       <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-sm text-soft">
-        <p>{data.copyright.replaceAll("{year}", String(new Date().getFullYear()))}</p>
+        <p>{data.copyright.replaceAll("{year}", new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 4))}</p>
         {data.social.length > 0 && (
           <ul className="flex flex-wrap gap-6">
             {data.social.map((l) => (

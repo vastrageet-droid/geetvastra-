@@ -30,7 +30,7 @@ export default async function Page() {
             <div className="flex-1">
               <p className="font-semibold">{o.number}</p>
               <p className="text-xs text-soft">
-                {o.createdAt.toLocaleDateString("en-IN", { dateStyle: "medium" })} · {o.items.reduce((a, i) => a + i.qty, 0)} item(s)
+                {o.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })} · {o.items.reduce((a, i) => a + i.qty, 0)} item(s)
               </p>
             </div>
             <StatusBadge status={o.status} />

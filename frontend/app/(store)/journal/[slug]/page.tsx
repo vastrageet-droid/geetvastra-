@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       </Link>
       <header className="mx-auto mt-4 max-w-3xl text-center">
         <p className="text-xs font-semibold text-wine">
-          {p.type === "lookbook" ? "Lookbook" : "Guide"} · {p.publishedAt?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+          {p.type === "lookbook" ? "Lookbook" : "Guide"} · {p.publishedAt?.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" })}
         </p>
         <h1 className="mt-3 text-[2rem] md:text-[2.75rem]" data-testid="post-title">
           {p.title}
