@@ -1,4 +1,4 @@
-import { count, eq, inArray } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import { istDate } from "@gv/shared/appointments";
 import { DEFAULT_LOYALTY, DEFAULT_TIERS } from "@gv/shared/offers";
 import type { DB } from "./index";
@@ -21,6 +21,34 @@ export async function ensureExtras(db: DB) {
   await seedPosts(db);
   await seedStores(db);
   await seedDemoCustomer(db);
+  await addStyles(db);
+  // the footer sign-up now takes a mobile number, so its old starting title no longer fits
+  await db.execute(sql`update settings set value = jsonb_set(value, '{footer,newsletter,title}', '"Hear about new suits first"') where key = 'home' and value #>> '{footer,newsletter,title}' = 'New suits by email'`);
+}
+
+/* ---------- Styles and menu added with the larger header ---------- */
+const STYLES = [
+  { slug: "chogas", name: "Chogas", description: "Long open layers over a kurta, hand embroidered.", sortOrder: 9 },
+  { slug: "kaftans", name: "Kaftans", description: "Easy, flowing kaftans for the evening.", sortOrder: 10 },
+  { slug: "lehengas", name: "Lehengas", description: "Lehenga sets for the bride and her family.", sortOrder: 11 },
+  { slug: "sarees", name: "Sarees", description: "Hand-embroidered sarees with stitched blouses.", sortOrder: 12 },
+  { slug: "luxury-pret", name: "Luxury Pret", description: "Lighter pieces, ready for lunches and evenings out.", sortOrder: 13 },
+  { slug: "kids", name: "Kids", description: "Little suits to match the grown-ups.", sortOrder: 14 },
+];
+const OLD_LINKS = "New in,Shaadi edit,Ready to ship,Journal";
+
+/** Runs once per database, so a category or link the admin removes later stays removed. */
+async function addStyles(db: DB) {
+  const first = await db.insert(s.settings).values({ key: "styles_v2", value: true }).onConflictDoNothing().returning({ key: s.settings.key });
+  if (!first.length) return;
+  await db.insert(s.categories).values(STYLES).onConflictDoNothing();
+  // a menu saved with the old starting links moves to the new ones; an edited menu is left alone
+  const home = await db.query.settings.findFirst({ where: eq(s.settings.key, "home") });
+  const value = home?.value as { nav?: { links?: { label: string }[] } } | undefined;
+  if (value?.nav?.links?.map((l) => l.label).join() === OLD_LINKS) {
+    const { nav: _, ...rest } = value;
+    await db.update(s.settings).set({ value: rest }).where(eq(s.settings.key, "home"));
+  }
 }
 
 /* ---------- Journal ---------- */

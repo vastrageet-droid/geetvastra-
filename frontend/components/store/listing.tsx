@@ -1,5 +1,9 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
+import { COLOURS } from "@gv/shared/colours";
+import { STYLE_PHOTOS } from "@gv/shared/photos";
 import { getUser } from "@/lib/auth";
 import { getFacets, listCategories, listProducts, PAGE_SIZE, wishlistIds, type Filters as F } from "@/lib/store";
 import { Filters, PageTracker, ProductCard, SortSelect } from "./ui";
@@ -23,6 +27,7 @@ export function parseFilters(sp: SP, category?: string): F {
     ready: one(sp.ready) === "1",
     sale: one(sp.sale) === "1",
     fabric: one(sp.fabric)?.slice(0, 60),
+    colour: one(sp.colour)?.slice(0, 20),
     size: one(sp.size)?.slice(0, 10),
     sort: (one(sp.sort) as F["sort"]) ?? "new",
     page: num("page") ?? 1,
@@ -51,12 +56,14 @@ export async function ProductListing({ sp, category, base }: { sp: SP; category?
     f.occasion && { k: "occasion", label: f.occasion },
     f.size && { k: "size", label: `Size ${f.size}` },
     f.fabric && { k: "fabric", label: f.fabric },
+    f.colour && { k: "colour", label: COLOURS.find((c) => c.key === f.colour)?.label ?? f.colour },
     f.pattern && { k: "pattern", label: f.pattern },
     f.min && { k: "min", label: `From ₹${f.min.toLocaleString("en-IN")}` },
     f.max && { k: "max", label: `Up to ₹${f.max.toLocaleString("en-IN")}` },
     f.ready && { k: "ready", label: "Ready to ship" },
     f.inStock && { k: "stock", label: "In stock" },
   ].filter(Boolean) as { k: string; label: string }[];
+  const tiles = ["salwar-suits", "anarkalis", "sharara-gharara"].filter((x) => x !== f.category).flatMap((x) => cats.filter((c) => c.slug === x));
   const from = res.total === 0 ? 0 : (res.page - 1) * PAGE_SIZE + 1;
   const to = Math.min(res.total, res.page * PAGE_SIZE);
   // 1 … 4 5 6 … 12
@@ -90,7 +97,15 @@ export async function ProductListing({ sp, category, base }: { sp: SP; category?
             </Link>
           </div>
         )}
-        {res.items.length === 0 ? (
+        {res.items.length === 0 && category && !chips.length ? (
+          <div className="card text-center">
+            <p className="font-display text-[1.5rem]">New pieces are on their way</p>
+            <p className="mt-1 text-soft">Nothing is listed here yet. Have a look at the rest of the collection.</p>
+            <Link href="/shop" className="btn-line mt-5">
+              View all products
+            </Link>
+          </div>
+        ) : res.items.length === 0 ? (
           <div className="card text-center">
             <p className="text-lg font-semibold">No suits match these filters.</p>
             <Link href={base} className="mt-3 inline-block text-sm font-semibold text-wine hover:underline">
@@ -98,9 +113,13 @@ export async function ProductListing({ sp, category, base }: { sp: SP; category?
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 lg:grid-cols-3 xl:grid-flow-dense xl:grid-cols-4">
             {res.items.map((p, i) => (
-              <ProductCard key={p.id} p={p} wished={wished.has(p.id)} i={i} />
+              <Fragment key={p.id}>
+                {/* a full first page has room for two model photos between the suits */}
+                {res.items.length === PAGE_SIZE && res.page === 1 && !f.q && (i === 2 || i === 6) && <StyleTile c={tiles[i === 2 ? 0 : 1]} />}
+                <ProductCard p={p} wished={wished.has(p.id)} i={i} />
+              </Fragment>
             ))}
           </div>
         )}
@@ -139,5 +158,18 @@ export async function ProductListing({ sp, category, base }: { sp: SP; category?
         )}
       </div>
     </div>
+  );
+}
+
+/** A model photo two cards wide that leads to another style. */
+function StyleTile({ c }: { c?: { slug: string; name: string; image?: string | null } }) {
+  const src = c && (c.image || STYLE_PHOTOS[c.slug]);
+  if (!c || !src) return null;
+  return (
+    <Link href={`/category/${c.slug}`} className="group relative col-span-2 block min-h-[62vw] overflow-hidden bg-mist text-white md:min-h-0 lg:max-xl:hidden" data-testid="style-tile">
+      <Image src={src} alt="" fill sizes="(max-width: 767px) 100vw, 40vw" unoptimized={src.startsWith("/uploads/")} className="object-cover object-[50%_25%] transition-transform duration-[1.4s] ease-cloth group-hover:scale-[1.03]" />
+      <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" />
+      <span className="absolute bottom-5 left-5 font-display text-[1.9rem] leading-none">{c.name}</span>
+    </Link>
   );
 }

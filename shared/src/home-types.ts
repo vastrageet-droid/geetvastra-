@@ -3,18 +3,38 @@ import { z } from "zod";
 /* ------------------------------------------------------------------ */
 /* Homepage content, as stored in settings.key = "home"                 */
 /* ------------------------------------------------------------------ */
-export const SECTION_KEYS = ["hero", "styles", "pick", "rack", "lookbook", "muses", "occasions", "bridal", "spotlight", "celebs", "testimonials", "brides", "press", "visit"] as const;
+export const SECTION_KEYS = [
+  "hero", "best", "arrivals", "styles", "pick", "fabrics", "shararas", "models", "festive", "occasions", "velvet", "bridal", "banner", "everyday",
+  "colours", "details", "spotlight", "services", "celebs", "testimonials", "brides", "journal", "press", "visit", "rack", "extra1", "extra2",
+] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
+/** Product rows that fill themselves from their "View all" link, unless products are picked by hand. */
+export const ROW_KEYS = ["best", "arrivals", "shararas", "festive", "velvet", "everyday", "extra1", "extra2"] as const;
+export type RowKey = (typeof ROW_KEYS)[number];
+
 export const SECTION_LABELS: Record<SectionKey, string> = {
-  hero: "Opening film",
+  hero: "Opening slider",
+  best: "Best sellers (product row)",
+  arrivals: "New arrivals (product row)",
+  shararas: "Shararas & ghararas (product row)",
+  festive: "Festive edit (product row)",
+  velvet: "Velvet edit (product row)",
+  everyday: "Everyday cottons (product row)",
+  extra1: "Extra product row 1",
+  extra2: "Extra product row 2",
+  banner: "Wide photo banner",
+  colours: "Shop by colour",
+  services: "What we offer (cards)",
+  journal: "Latest from the journal",
   styles: "Shop by style",
   pick: "Signature suits (carousel)",
+  models: "Model slider",
   rack: "The colour rail",
-  lookbook: "Lookbook photos",
-  muses: "New in (carousel)",
+  fabrics: "Feel the fabric (names with changing photo)",
   occasions: "Shop by occasion",
   bridal: "Shaadi edit (carousel)",
+  details: "Close look (photo with details)",
   spotlight: "Made to measure (steps)",
   celebs: "Celebrity closet",
   testimonials: "Customer reviews",
@@ -32,17 +52,20 @@ const media = z
   .max(500)
   .refine((v) => v === "" || /^(\/uploads\/|\/images\/|https:\/\/)/.test(v), "Media must be an upload, /images/… or https:// URL");
 
-const heading = { eyebrow: txt(), pre: txt(120), word: txt(60), sub: txt(240) };
 /** Links may be site paths, anchors, https, mailto: or tel: — never javascript: */
 const href = z
   .string()
   .trim()
   .max(300)
   .refine((v) => /^(\/(?![\/\\])|#|https:\/\/|mailto:|tel:)/.test(v), "Links must start with /, #, https://, mailto: or tel:");
+/** `moreLabel` and `moreHref` make the button under the section. Leave either empty to hide it. */
+const heading = { eyebrow: txt(), pre: txt(120), word: txt(60), sub: txt(240), moreLabel: txt(40), moreHref: z.union([z.literal(""), href]) };
 const link = z.object({ label: txt(60).min(1, "Every link needs a label"), href });
 
 /** A row of a product section: which product, and optionally a different photo for the homepage. */
 const picks = (max: number) => z.array(z.object({ key: txt(40), slug, image: media })).min(1).max(max);
+
+const row = z.object({ ...heading, items: z.array(z.object({ key: txt(40), slug, image: media })).max(16) });
 
 export const HomeSchema = z.object({
   layout: z
@@ -51,30 +74,65 @@ export const HomeSchema = z.object({
     .max(SECTION_KEYS.length)
     .refine((l) => new Set(l.map((x) => x.key)).size === l.length, "Each section can appear once"),
   hero: z.object({
-    title: txt(120).min(1, "Add a headline"),
-    sub: txt(200),
-    cta1Label: txt(40),
-    cta1Href: txt(200),
-    cta2Label: txt(40),
-    cta2Href: txt(200),
-    /** Shown instead of the showroom film when set. */
-    image: media,
+    slides: z
+      .array(
+        z.object({
+          key: txt(40),
+          image: media.refine((v) => v !== "", "Every slide needs a photo"),
+          /** Upright version for phones; the wide photo is cropped when this is empty. */
+          mobile: media,
+          title: txt(120).min(1, "Every slide needs a headline"),
+          sub: txt(200),
+          ctaLabel: txt(40),
+          ctaHref: z.union([z.literal(""), href]),
+        }),
+      )
+      .min(1, "Keep at least one slide")
+      .max(6),
   }),
   /** Tiles come from the live categories. */
   styles: z.object(heading),
+  /** `image` is the tall model photo beside the row; without it the row runs full width. */
   pick: z.object({ ...heading, items: picks(16) }),
   rack: z.object({ ...heading, items: picks(40) }),
-  /** Large model photos. Hidden while empty. */
-  lookbook: z.object({
+  /** Slider of model photos. Hidden while empty. */
+  models: z.object({
     ...heading,
-    items: z.array(z.object({ key: txt(40), image: media.refine((v) => v !== "", "Add a photo"), title: txt(60).min(1, "Every photo needs a title"), caption: txt(120), slug: z.string().trim().max(120) })).max(8),
+    items: z.array(z.object({ key: txt(40), image: media.refine((v) => v !== "", "Add a photo"), title: txt(60).min(1, "Every photo needs a title"), caption: txt(120), slug: z.string().trim().max(120) })).max(12),
   }),
-  muses: z.object({ ...heading, items: picks(16) }),
-  /** Links come from the occasions set on live products. */
-  occasions: z.object(heading),
-  bridal: z.object({ ...heading, cta: txt(60), items: picks(12) }),
+  /** One model photo; each point is a place on it (x and y in percent) that the photo zooms to. Hidden without a photo or points. */
+  details: z.object({
+    ...heading,
+    image: media,
+    slug: z.string().trim().max(120),
+    points: z.array(z.object({ key: txt(40), x: z.number().min(0).max(100), y: z.number().min(0).max(100), title: txt(60).min(1, "Every detail needs a title"), text: txt(240) })).max(6),
+  }),
+  /** Fabric names in large type; the chosen one sets the photo and the colour of the section. */
+  fabrics: z.object({
+    ...heading,
+    items: z.array(z.object({ key: txt(40), name: txt(40).min(1, "Every fabric needs a name"), text: txt(160), slug, image: media, href })).max(8),
+  }),
+  best: row,
+  arrivals: row,
+  shararas: row,
+  festive: row,
+  velvet: row,
+  everyday: row,
+  extra1: row,
+  extra2: row,
+  /** One wide photo with a headline over it. Hidden without a photo. */
+  banner: z.object({ ...heading, image: media, mobile: media }),
+  /** Tiles come from the colours of live products. */
+  colours: z.object(heading),
+  /** Help and services, as photo cards. Hidden while empty. */
+  services: z.object({ ...heading, items: z.array(z.object({ key: txt(40), title: txt(60).min(1, "Every card needs a title"), text: txt(200), image: media, href: z.union([z.literal(""), href]) })).max(6) }),
+  /** The three latest published posts. Hidden while there are none. */
+  journal: z.object(heading),
+  /** Links come from the occasions set on live products; `photos` picks the photo for each. */
+  occasions: z.object({ ...heading, photos: z.array(z.object({ key: txt(40), occasion: txt(60).min(1, "Name the occasion"), image: media })).max(12) }),
+  bridal: z.object({ ...heading, items: picks(12) }),
   /** How made-to-measure works, as numbered steps. Hidden while empty. */
-  spotlight: z.object({ ...heading, items: z.array(z.object({ key: txt(40), title: txt(60).min(1, "Every step needs a title"), text: txt(280) })).max(5) }),
+  spotlight: z.object({ ...heading, image: media, items: z.array(z.object({ key: txt(40), title: txt(60).min(1, "Every step needs a title"), text: txt(280) })).max(5) }),
   /** Showroom photo with the stores from Admin → Stores. */
   visit: z.object({ ...heading, image: media }),
   /** Customer quotes: approved 4–5 star reviews and/or hand-picked quotes (with the customer's permission). */
@@ -92,7 +150,35 @@ export const HomeSchema = z.object({
   /** Thin bar above the header on every page (a live sale's banner takes its place). */
   announcement: z.object({ enabled: z.boolean(), text: txt(140), href: z.union([z.literal(""), href]), bg: hex }),
   /** Main menu of the store header. */
-  nav: z.object({ links: z.array(link).min(1).max(12) }),
+  nav: z.object({
+    links: z.array(link).max(12),
+    /** Dropdowns: the first one opens the menu, the rest follow the plain links. `auto` lists the live categories. */
+    menus: z
+      .array(
+        z.object({
+          key: txt(40),
+          label: txt(30).min(1, "Every dropdown needs a name"),
+          groups: z.array(z.object({ key: txt(40), title: txt(40).min(1, "Every group needs a heading"), auto: z.boolean(), links: z.array(link).max(24) })).max(6),
+          image: media,
+          imageLabel: txt(60),
+          imageHref: z.union([z.literal(""), href]),
+        }),
+      )
+      .max(5),
+  }),
+  /** Window that opens once for a visitor. Closing it keeps it away for `days`. */
+  popup: z.object({
+    enabled: z.boolean(),
+    image: media,
+    title: txt(80),
+    text: txt(240),
+    /** ask for a mobile number, with an optional email */
+    signup: z.boolean(),
+    ctaLabel: txt(40),
+    ctaHref: z.union([z.literal(""), href]),
+    delay: z.number().int().min(0).max(120),
+    days: z.number().int().min(1).max(365),
+  }),
   /** Homepage title and description for Google and link previews. */
   seo: z.object({ title: txt(70), description: txt(170) }),
   footer: z.object({
@@ -112,7 +198,7 @@ export type HomeBlock = Exclude<keyof HomeConfig, never>;
 /* ------------------------------------------------------------------ */
 /* Resolved data handed to the (client) section components              */
 /* ------------------------------------------------------------------ */
-export type Heading = { eyebrow: string; pre: string; word: string; sub: string };
+export type Heading = { eyebrow: string; pre: string; word: string; sub: string; moreLabel: string; moreHref: string };
 
 /** A product resolved from the catalogue, with what a product card needs. `key` is the row's own key. */
 export type HCard = {
@@ -136,16 +222,25 @@ export type HCard = {
 };
 export type HStore = { id: number; name: string; address: string; city: string; phone: string; hours: string; mapUrl: string };
 
+export type HPost = { slug: string; type: "blog" | "lookbook"; title: string; excerpt: string; cover: string };
+
 export type HomeData = {
   order: SectionKey[];
   hero: HomeConfig["hero"];
-  styles: Heading & { items: { slug: string; name: string; product: HCard }[] };
+  styles: Heading & { items: { slug: string; name: string; image: string; product: HCard }[] };
   pick: Heading & { items: HCard[] };
+  models: Heading & { items: (HomeConfig["models"]["items"][number] & { product?: HLink })[] };
   rack: Heading & { items: HCard[] };
-  lookbook: Heading & { items: (HomeConfig["lookbook"]["items"][number] & { product?: HLink })[] };
-  muses: Heading & { items: HCard[] };
-  occasions: Heading & { items: { name: string; product: HCard }[] };
-  bridal: Heading & { cta: string; items: HCard[] };
+  fabrics: Heading & { items: { key: string; name: string; text: string; href: string; product: HCard }[] };
+  /** The self-filling product rows, by section. */
+  rows: Record<RowKey, Heading & { items: HCard[] }>;
+  banner: HomeConfig["banner"];
+  colours: Heading & { items: { key: string; label: string; count: number; product: HCard }[] };
+  services: HomeConfig["services"];
+  journal: Heading & { posts: HPost[] };
+  occasions: Heading & { items: { name: string; image: string; product: HCard }[] };
+  bridal: Heading & { items: HCard[] };
+  details: HomeConfig["details"] & { product?: HLink };
   spotlight: HomeConfig["spotlight"];
   testimonials: Heading & { items: HQuote[] };
   press: HomeConfig["press"];

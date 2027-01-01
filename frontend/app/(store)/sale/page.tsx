@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Countdown } from "@/components/store/announce";
+import { PageHead } from "@/components/store/page-head";
 import { ProductListing } from "@/components/store/listing";
 import { liveSale } from "@/lib/sales";
 
@@ -11,22 +12,13 @@ export default async function SalePage({ searchParams }: { searchParams: Promise
   const [sp, sale] = await Promise.all([searchParams, liveSale()]);
   return (
     <>
-      <h1 className="mt-2 text-[2rem] md:text-[2.75rem]">
-        {sale ? (
-          <>
-            Up to {sale.percent}% off
-          </>
-        ) : (
-          <>
-            The sale edit
-          </>
-        )}
-      </h1>
+      <PageHead title={sale ? `Up to ${sale.percent}% off` : "The sale edit"} image="/images/people/w-dance.webp">
       {sale && (
-        <p className="mt-3 inline-flex bg-mist px-4 py-1.5 text-sm font-semibold text-wine">
+        <p className="mt-4 inline-flex bg-white px-4 py-1.5 text-sm font-semibold text-wine">
           <Countdown to={sale.endsAt.toISOString()} />
         </p>
       )}
+      </PageHead>
       <Suspense>
         <ProductListing sp={{ sort: "discount", ...sp, sale: "1" }} base="/sale" />
       </Suspense>

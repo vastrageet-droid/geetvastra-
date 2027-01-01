@@ -53,6 +53,8 @@ async function connect(): Promise<DB> {
     await migrate(db, { migrationsFolder: MIGRATIONS });
   }
   await prepare(db);
+  const { addDemoPhotos } = await import("./demo-photos");
+  await addDemoPhotos(db, path.join(ROOT, "backend", ".data", "demo-photos.json"));
   return db;
 }
 

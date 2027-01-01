@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHead } from "@/components/store/page-head";
 import { JournalCover } from "@/components/store/journal-cover";
 import { journal } from "@/lib/loaders";
 
@@ -20,11 +21,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     ["Lookbooks", "lookbook"],
   ];
   return (
-    <div className="mx-auto mt-10 max-w-6xl">
-      <h1 className="mt-3 text-[2rem] md:text-[2.75rem]">
-        Notes from the atelier.
-      </h1>
-      <div className="mt-6 flex gap-7">
+    <>
+    <PageHead title="Notes from the atelier" text="How to measure, what to wear to each function, and how we style our suits." image="/images/people/w-mustard.webp" />
+    <div>
+      <div className="flex gap-7">
         {tabs.map(([label, v]) => (
           <Link key={label} href={v ? `/journal?type=${v}` : "/journal"} className={"border-b py-1.5 transition-colors " + (t === v ? "border-wine text-wine" : "border-transparent text-soft hover:text-ink")}>
             {label}
@@ -37,12 +37,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="journal-list">
           {posts.map((p, i) => (
             <Link key={p.id} href={`/journal/${p.slug}`} className="group">
-              <JournalCover cover={p.cover} title={p.title} i={i} className="aspect-[4/3]" />
+              <JournalCover cover={p.cover} title={p.title} i={i} className="aspect-[4/5]" />
               <div className="pt-4">
                 <p className="text-sm text-soft">
                   {p.type === "lookbook" ? "Lookbook" : "Guide"}, {p.publishedAt?.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" })}
                 </p>
-                <p className="mt-1 text-lg font-semibold leading-snug group-hover:text-wine">{p.title}</p>
+                <p className="mt-1 font-display text-[1.5rem] leading-snug group-hover:text-wine">{p.title}</p>
                 <p className="mt-1 line-clamp-2 text-sm text-soft">{p.excerpt}</p>
               </div>
             </Link>
@@ -50,5 +50,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         </div>
       )}
     </div>
+    </>
   );
 }

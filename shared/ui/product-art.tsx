@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "./photo";
 
 export type ArtProduct = { slug: string; name: string; kind: string; pattern: string; colors: { body: string; border: string; accent: string }; images: string[] };
 
@@ -48,7 +48,7 @@ export function Cloth({ body, border, accent, pattern = "plain", kind = "suit", 
 /* ------------------------------------------------------------------ */
 export function ProductArt({ p, index = 0, sizes = "300px", priority }: { p: ArtProduct; index?: number; sizes?: string; priority?: boolean }) {
   const img = p.images[index];
-  if (img) return <Image src={img} alt={p.name} fill sizes={sizes} priority={priority} unoptimized={img.startsWith("/uploads/")} className="object-cover" />;
+  if (img) return <Photo src={img} alt={p.name} fill sizes={sizes} priority={priority} unoptimized={img.startsWith("/uploads/")} className="object-cover" />;
   if (p.kind === "jewellery") return <JewelArt slug={p.slug} metal={p.colors.body} stone={p.colors.accent} />;
   // second and third views move in on the embroidered hem and the body of the cloth
   const view = [undefined, { transform: "scale(2.4)", transformOrigin: "46% 14%" }, { transform: "scale(2.6)", transformOrigin: "42% 88%" }][index % 3];

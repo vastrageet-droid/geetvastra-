@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHead } from "@/components/store/page-head";
 import { ContactForm } from "@/components/store/forms";
 import { getSettings } from "@/lib/store";
 
@@ -7,13 +8,11 @@ export const metadata: Metadata = { title: "Contact us — GeetVastra" };
 export default async function Page() {
   const { store } = await getSettings();
   return (
-    <div className="mx-auto mt-10 grid max-w-5xl gap-10 md:grid-cols-[1fr_1.3fr]">
+    <>
+    <PageHead title="Talk to us" text="Questions about a fabric, sizing, wedding suits or an order? We reply within one working day." image="/images/people/w-green.webp" />
+    <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-[1fr_1.3fr]">
       <div>
-        <h1 className="text-[2rem] md:text-[2.75rem]">
-          Talk to us
-        </h1>
-        <p className="mt-4 text-soft">Questions about a weave, sizing, a bridal trousseau or an order? We reply within one working day.</p>
-        <dl className="mt-8 space-y-4 text-sm">
+        <dl className=" space-y-4 text-sm">
           <div>
             <dt className="eyebrow">Email</dt>
             <dd className="mt-1 font-semibold">{store.email}</dd>
@@ -30,5 +29,6 @@ export default async function Page() {
       </div>
       <ContactForm />
     </div>
+    </>
   );
 }

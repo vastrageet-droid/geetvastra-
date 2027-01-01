@@ -45,7 +45,7 @@ function messages(text: string) {
     .filter(Boolean);
 }
 
-/** Moving strip at the top of the store. It pauses on hover and focus, and stands still under reduced motion. */
+/** Moving strip at the top of the store. It pauses on keyboard focus, and stands still under reduced motion. */
 export function AnnouncementBar({ a }: { a: Announcement }) {
   if (!a) return null;
   const list = messages(a.text);

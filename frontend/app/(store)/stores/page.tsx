@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, MapPin, Phone, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHead } from "@/components/store/page-head";
 import { listStores } from "@/lib/stores";
 
 export const dynamic = "force-dynamic";
@@ -21,13 +22,11 @@ export default async function Page() {
     ...(x.hours ? { openingHours: x.hours } : {}),
   }));
   return (
-    <div className="mx-auto mt-10 max-w-6xl">
+    <>
+    <PageHead title="Come by for a fitting" text="Try fabrics in person, get measured by our masters and plan wedding looks with a stylist. Walk in, or book a slot so someone is ready for you." image="/images/people/w-laugh.webp" />
+    <div className="mx-auto max-w-6xl">
       {ld.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
-      <h1 className="mt-3 text-[2rem] md:text-[2.75rem]">
-        Come by for a fitting.
-      </h1>
-      <p className="mt-4 max-w-xl text-soft">Try fabrics in person, get measured by our masters and plan wedding looks with a stylist. Walk in, or book a slot so someone is ready for you.</p>
-      <div className="mt-8 grid gap-4 md:grid-cols-2" data-testid="store-list">
+      <div className="grid gap-4 md:grid-cols-2" data-testid="store-list">
         {stores.map((x) => (
           <div key={x.id} className="card">
             <p className="text-xl font-semibold">{x.name}</p>
@@ -76,5 +75,6 @@ export default async function Page() {
         </div>
       </div>
     </div>
+    </>
   );
 }

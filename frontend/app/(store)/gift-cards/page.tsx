@@ -1,5 +1,6 @@
 import { Gift, Repeat, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import { PageHead } from "@/components/store/page-head";
 import { BuyGiftCard, GiftBalance } from "@/components/store/gift-cards";
 import { getUser } from "@/lib/auth";
 import { razorpayOn } from "@/lib/razorpay";
@@ -13,12 +14,10 @@ export const metadata: Metadata = {
 export default async function Page() {
   const u = await getUser();
   return (
-    <div className="mx-auto mt-10 grid max-w-6xl gap-10 md:grid-cols-[1fr_480px]">
+    <>
+    <PageHead title="Give the perfect fit" text="Not sure of their size or style? A GeetVastra gift card lets them choose, and we stitch it to their measurements." image="/images/people/w-tan.webp" />
+    <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_480px]">
       <div>
-        <h1 className="mt-3 text-[2rem] md:text-[2.75rem]">
-          Give the perfect fit.
-        </h1>
-        <p className="mt-4 max-w-lg text-soft">Not sure of their size or style? A GeetVastra gift card lets them choose, and we stitch it to their measurements.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {(
             [
@@ -41,5 +40,6 @@ export default async function Page() {
       </div>
       <BuyGiftCard loggedIn={!!u} gateway={await razorpayOn()} />
     </div>
+    </>
   );
 }

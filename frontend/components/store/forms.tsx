@@ -3,7 +3,7 @@
 import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
-import { changePassword, deleteAccount, login, updateProfile, type FormState } from "@/app/actions/auth";
+import { changePassword, deleteAccount, updateProfile, type FormState } from "@/app/actions/auth";
 import { deleteAddress, saveAddress, sendMessage } from "@/app/actions/store";
 
 function Msg({ s }: { s: FormState }) {
@@ -18,32 +18,6 @@ function Submit({ pending, children }: { pending: boolean; children: React.React
     <button disabled={pending} className="btn-pink w-full justify-center disabled:opacity-50">
       {pending ? "Please wait…" : children}
     </button>
-  );
-}
-
-export function LoginForm({ next, scope = "customer" }: { next?: string; scope?: "staff" | "customer" }) {
-  const [s, action, pending] = useActionState(login, undefined);
-  const [show, setShow] = useState(false);
-  return (
-    <form action={action} className="space-y-4">
-      <input type="hidden" name="next" value={next ?? ""} />
-      <input type="hidden" name="scope" value={scope} />
-      <label className="block">
-        <span className="label">Email</span>
-        <input name="email" type="email" required autoComplete="email" className="input" />
-      </label>
-      <label className="block">
-        <span className="label">Password</span>
-        <div className="relative">
-          <input name="password" type={show ? "text" : "password"} required autoComplete="current-password" className="input pr-16" />
-          <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-soft">
-            {show ? "Hide" : "Show"}
-          </button>
-        </div>
-      </label>
-      <Msg s={s} />
-      <Submit pending={pending}>Log in</Submit>
-    </form>
   );
 }
 
@@ -206,10 +180,14 @@ export function ContactForm() {
           <input name="name" required className="input" />
         </label>
         <label>
-          <span className="label">Email</span>
-          <input name="email" type="email" required className="input" />
+          <span className="label">Mobile number</span>
+          <input name="phone" type="tel" inputMode="numeric" required autoComplete="tel" maxLength={16} className="input" />
         </label>
       </div>
+      <label className="block">
+        <span className="label">Email (optional)</span>
+        <input name="email" type="email" autoComplete="email" className="input" />
+      </label>
       <label className="block">
         <span className="label">Subject</span>
         <input name="subject" className="input" />

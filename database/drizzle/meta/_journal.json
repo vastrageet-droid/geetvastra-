@@ -50,6 +50,13 @@
       "when": 1798030465010,
       "tag": "0006_returns_refunds",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798815761367,
+      "tag": "0007_mobile_first",
+      "breakpoints": true
     }
   ]
 }

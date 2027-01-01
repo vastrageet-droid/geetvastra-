@@ -66,6 +66,9 @@ export function WishlistButton({ productId, initial, className = "" }: { product
 /* ------------------------------------------------------------------ */
 /* Product card                                                          */
 /* ------------------------------------------------------------------ */
+/** The tile behind a product takes a pale tint of its own cloth. */
+const tint = (c: string) => ({ backgroundColor: `color-mix(in oklab, ${c} 17%, #fff)` });
+
 export type CardProduct = ArtProduct & { id: number; line: string; price: number; mrp: number | null; stock: number; rating: number; reviewCount: number; occasion: string; sizes?: string[]; madeToOrder?: boolean };
 
 export function ProductCard({ p, wished, i = 0 }: { p: CardProduct; wished: boolean; i?: number }) {
@@ -78,17 +81,22 @@ export function ProductCard({ p, wished, i = 0 }: { p: CardProduct; wished: bool
   const quick = (variant: string | null) => add({ slug: p.slug, name: p.name, line: p.line + (variant ? ` · ${variant}` : ""), variant, price: p.price, color: p.colors.body, border: p.colors.border, image: p.images[0] ?? null });
   // one note at most, the most useful one
   const note = !available ? "Sold out" : !mto && p.stock <= 3 ? `Only ${p.stock} left` : !mto ? "Ready to ship" : null;
-  // hover shows the second photo, or a closer look at the work
-  const second = p.images.length !== 1 && p.kind !== "jewellery";
+  // hover shows the second photo; with only one, a closer look at the same photo
+  const single = p.images.length === 1;
+  const second = p.images.length > 0 || p.kind !== "jewellery";
   return (
     <article className="group relative" onMouseLeave={() => setPicking(false)}>
       <div className="relative">
         <Link href={`/product/${p.slug}`} className="block" aria-label={p.name} tabIndex={-1}>
           <Unroll className="relative aspect-[3/4] overflow-hidden bg-mist" delay={(i % 4) * 90}>
-            <ProductArt p={p} sizes="(max-width: 768px) 62vw, 25vw" />
+            <div className="absolute inset-0" style={tint(p.colors.body)}>
+              <ProductArt p={p} sizes="(max-width: 768px) 62vw, 25vw" />
+            </div>
             {second && (
-              <div className="absolute inset-0 hidden bg-mist opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:block">
-                <ProductArt p={p} index={1} sizes="25vw" />
+              <div style={tint(p.colors.body)} className="absolute inset-0 hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:block">
+                <div className={"absolute inset-0 " + (single ? "origin-[50%_32%] scale-[1.5] transition-transform duration-[1.6s] ease-cloth group-hover:scale-[1.75]" : "")}>
+                  <ProductArt p={p} index={single ? 0 : 1} sizes={single ? "50vw" : "25vw"} />
+                </div>
               </div>
             )}
           </Unroll>
@@ -290,6 +298,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
   const [hi, setHi] = useState(sp.get("max") ?? "");
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [openMobile, setOpenMobile] = useState(false);
+  const plain = (on: boolean) => "text-left text-[1rem] transition-colors " + (on ? "text-wine underline decoration-1 underline-offset-[6px]" : "text-ink/75 hover:text-wine");
   const chip = (on: boolean) => "border px-2.5 py-1 text-[0.9rem] transition-colors " + (on ? "border-wine bg-wine text-white" : "border-line hover:border-wine");
   // search as you type (debounced), keeps the other filters
   const first = useRef(true);
@@ -334,12 +343,12 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
       {base === "/shop" && (
         <div>
           <p className="mb-2.5 font-medium">Category</p>
-          <div className="flex flex-wrap gap-1.5">
-            <button className={chip(!sp.get("category"))} onClick={() => set("category", null)}>
+          <div className="flex flex-col items-start gap-1.5">
+            <button className={plain(!sp.get("category"))} onClick={() => set("category", null)}>
               All
             </button>
             {categories.map((c) => (
-              <button key={c.slug} className={chip(sp.get("category") === c.slug)} onClick={() => set("category", c.slug)}>
+              <button key={c.slug} className={plain(sp.get("category") === c.slug)} onClick={() => set("category", c.slug)}>
                 {c.name} <span className="opacity-50">{c.productCount}</span>
               </button>
             ))}
@@ -366,8 +375,8 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
           ))}
         </div>
       </div>
-      <div>
-        <p className="mb-2.5 font-medium">Fabric</p>
+      <details open={sp.has("fabric") || undefined} className="border-t border-line pt-4">
+        <summary className="mb-2.5 font-medium">Fabric</summary>
         <div className="flex flex-wrap gap-1.5">
           {fabrics.map((o) => (
             <button key={o} className={chip(sp.get("fabric") === o)} onClick={() => set("fabric", sp.get("fabric") === o ? null : o)}>
@@ -375,9 +384,9 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
             </button>
           ))}
         </div>
-      </div>
-      <div>
-        <p className="mb-2.5 font-medium">Work</p>
+      </details>
+      <details open={sp.has("pattern") || undefined} className="border-t border-line pt-4">
+        <summary className="mb-2.5 font-medium">Work</summary>
         <div className="flex flex-wrap gap-1.5">
           {patterns.map((o) => (
             <button key={o} className={chip(sp.get("pattern") === o)} onClick={() => set("pattern", sp.get("pattern") === o ? null : o)}>
@@ -385,7 +394,7 @@ export function Filters({ categories, occasions, patterns, fabrics, min, max, ba
             </button>
           ))}
         </div>
-      </div>
+      </details>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -455,14 +464,15 @@ export function Gallery({ p }: { p: ArtProduct }) {
     <div className="flex gap-3 md:sticky md:top-36">
       <div className="flex flex-col gap-2 max-md:hidden">
         {Array.from({ length: n }).map((_, k) => (
-          <button key={k} onClick={() => setI(k)} className={"relative h-24 w-[72px] overflow-hidden border bg-mist transition-colors " + (i === k ? "border-wine" : "border-transparent hover:border-line")} aria-label={`Image ${k + 1}`} aria-pressed={i === k}>
+          <button key={k} onClick={() => setI(k)} className={"relative h-24 w-[72px] overflow-hidden border transition-colors " + (i === k ? "border-wine" : "border-transparent hover:border-line")} style={tint(p.colors.body)} aria-label={`Image ${k + 1}`} aria-pressed={i === k}>
             <ProductArt p={p} index={k} sizes="72px" />
           </button>
         ))}
       </div>
       <div className="flex-1">
         <div
-          className="relative aspect-[3/4] overflow-hidden bg-mist"
+          className="relative aspect-[3/4] overflow-hidden"
+          style={tint(p.colors.body)}
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
@@ -482,7 +492,7 @@ export function Gallery({ p }: { p: ArtProduct }) {
         </div>
         <div className="mt-3 flex justify-center gap-2 md:hidden">
           {Array.from({ length: n }).map((_, k) => (
-            <button key={k} onClick={() => setI(k)} className={"relative h-16 w-12 overflow-hidden border bg-mist " + (i === k ? "border-wine" : "border-transparent")} aria-label={`Image ${k + 1}`} aria-pressed={i === k}>
+            <button key={k} onClick={() => setI(k)} className={"relative h-16 w-12 overflow-hidden border " + (i === k ? "border-wine" : "border-transparent")} style={tint(p.colors.body)} aria-label={`Image ${k + 1}`} aria-pressed={i === k}>
               <ProductArt p={p} index={k} sizes="48px" />
             </button>
           ))}
@@ -730,17 +740,17 @@ export function NewsletterForm() {
       onSubmit={(e) => {
         e.preventDefault();
         const f = e.currentTarget;
-        const email = String(new FormData(f).get("email") ?? "");
+        const phone = String(new FormData(f).get("phone") ?? "");
         start(async () => {
-          const r = await subscribe(email);
+          const r = await subscribe(phone);
           toast(r.message);
           if (r.ok) f.reset();
         });
       }}
-      className="mt-4 flex border-b border-wine"
+      className="mt-4 flex border-b border-white/50"
     >
-      <input name="email" required type="email" placeholder="Email address" className="h-12 min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-soft" aria-label="Email" />
-      <button disabled={pending} className="px-2 font-medium text-wine hover:underline hover:underline-offset-4">
+      <input name="phone" required type="tel" inputMode="numeric" autoComplete="tel" maxLength={16} placeholder="Mobile number" className="h-12 min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-white/65" aria-label="Mobile number" />
+      <button disabled={pending} className="px-2 font-medium text-white hover:underline hover:underline-offset-4">
         Sign up
       </button>
     </form>

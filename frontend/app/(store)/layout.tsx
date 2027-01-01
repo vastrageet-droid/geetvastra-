@@ -1,6 +1,7 @@
 import { Footer } from "@/components/footer";
 import { AnnouncementBar } from "@/components/store/announce";
 import { WhatsAppButton } from "@/components/store/extras";
+import { Popup } from "@/components/store/popup";
 import { MegaNav } from "@/components/store/mega-nav";
 import { getAnnouncement } from "@/lib/announce";
 import { getUser } from "@/lib/auth";
@@ -17,6 +18,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <MegaNav user={u ? { name: u.name, role: u.role } : null} menu={menu} />
       <main className="min-h-[70vh] px-5 pb-28 pt-8 md:px-10 md:pt-12">{children}</main>
       <Footer data={home.footer} />
+      <Popup data={home.popup} />
       {settings.support.whatsapp && <WhatsAppButton number={settings.support.whatsapp} />}
     </>
   );

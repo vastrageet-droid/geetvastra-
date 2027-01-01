@@ -10,7 +10,7 @@ const POLICIES: Record<string, { title: string; body: [string, string][] }> = {
     title: "Shipping policy",
     body: [
       ["Dispatch", "Ready-to-ship pieces leave within 2 working days. Made-to-order suits are stitched in 7–12 days (the exact time is shown on each product), and wedding pieces in up to 15 days."],
-      ["Delivery time", "Metro cities: 3–5 days. Rest of India: 5–8 days. You get a tracking number by email once your order ships."],
+      ["Delivery time", "Metro cities: 3–5 days. Rest of India: 5–8 days. Once your order ships, its tracking number appears in My orders."],
       ["Charges", "Free shipping on orders above {freeAbove}. Below that, a flat {fee} applies."],
       ["Cash on delivery", "COD is available on most pincodes. Please keep the exact amount ready."],
     ],
@@ -29,7 +29,7 @@ const POLICIES: Record<string, { title: string; body: [string, string][] }> = {
   privacy: {
     title: "Privacy policy",
     body: [
-      ["What we collect", "Your mobile number (verified by a one-time code), name, optional email and delivery address to fulfil orders, and anonymous page-view events to improve the store."],
+      ["What we collect", "Your mobile number (verified by a one-time code), name, optional email and delivery address to fulfil orders, and anonymous page-view events to improve the store. If you join our new-collection list, we keep your mobile number (and email, if you give one) for those messages."],
       ["Login", "One-time codes are sent through Google Firebase Authentication, which processes your mobile number only to deliver and check the code."],
       ["What we don't do", "We never sell your data. Payment details are handled by our payment partner and never stored on our servers."],
       ["Cookies & device storage", "We use essential cookies to keep you signed in. Your cart, guest wishlist, recently viewed items and last pincode are kept in your browser until you log in or clear them."],

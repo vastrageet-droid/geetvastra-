@@ -1,11 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Photo as Image } from "@gv/shared/ui/photo";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Unroll } from "@/components/reveal";
+import { Wall } from "@/components/wall";
 import { Cloth, ProductArt } from "@gv/shared/ui/product-art";
+import { JournalCover } from "@/components/store/journal-cover";
 import { ProductCard, Stars } from "@/components/store/ui";
 import { inr } from "@/lib/data";
 import type { HCard, Heading, HLink, HomeData } from "@/lib/home-types";
@@ -17,7 +19,7 @@ function Head({ h, className = "", children }: { h: Heading; className?: string;
   return (
     <div className={"flex flex-wrap items-end justify-between gap-x-10 gap-y-4 px-5 md:px-10 " + className}>
       <div className="max-w-xl">
-        <h2 className="text-[2rem] md:text-[2.75rem]">{title(h)}</h2>
+        <h2 className="text-[2.4rem] md:text-[3.5rem]">{title(h)}</h2>
         {h.sub && <p className="mt-2 text-soft">{h.sub}</p>}
       </div>
       {children}
@@ -26,90 +28,21 @@ function Head({ h, className = "", children }: { h: Heading; className?: string;
 }
 
 /* ------------------------------------------------------------------ */
-/* Opening film: the walk through the showroom, held on its last frame  */
-/* ------------------------------------------------------------------ */
-export function Hero({ data }: { data: HomeData["hero"] }) {
-  const film = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<"wait" | "play" | "pause">("wait");
-  useEffect(() => {
-    const v = film.current;
-    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    v.src = matchMedia("(max-width: 767px)").matches ? "/film/showroom-m.mp4" : "/film/showroom.mp4";
-    v.play().catch(() => {});
-  }, []);
-  const toggle = () => {
-    const v = film.current!;
-    if (!v.src) v.src = innerWidth < 768 ? "/film/showroom-m.mp4" : "/film/showroom.mp4";
-    if (v.paused) v.play().catch(() => {});
-    else v.pause();
-  };
-  return (
-    <section id="home" className="relative h-[calc(100svh-36px)] min-h-[540px] overflow-hidden bg-[#2b2320] text-white">
-      {data.image ? (
-        <Image src={data.image} alt="" fill priority sizes="100vw" unoptimized={local(data.image)} className="object-cover" />
-      ) : (
-        <>
-          <picture>
-            <source media="(max-width: 767px)" srcSet="/film/showroom-m.webp" />
-            <img src="/film/showroom.webp" alt="Rails of embroidered suits in the GeetVastra showroom" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
-          </picture>
-          <video
-            ref={film}
-            muted
-            playsInline
-            preload="auto"
-            aria-hidden
-            onPlaying={() => setState("play")}
-            onPause={() => setState("pause")}
-            className={"absolute inset-0 h-full w-full object-cover transition-opacity duration-500 md:object-[70%_50%] " + (state === "wait" ? "opacity-0" : "opacity-100")}
-          />
-        </>
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(30_12_16/0.72),rgb(30_12_16/0.18)_45%,transparent_65%,rgb(30_12_16/0.35))]" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-10 md:px-10 md:pb-14">
-        <div className="max-w-[34rem]">
-          <h1 className="text-[2.35rem] leading-[1.08] md:text-[3.5rem]">{data.title}</h1>
-          {data.sub && <p className="mt-4 max-w-sm text-white/90">{data.sub}</p>}
-          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-            {data.cta1Label && (
-              <Link href={data.cta1Href || "/shop"} className="inline-flex min-h-12 items-center bg-white px-8 font-medium text-wine transition-colors hover:bg-mist">
-                {data.cta1Label}
-              </Link>
-            )}
-            {data.cta2Label && (
-              <Link href={data.cta2Href || "/shop"} className="link font-medium">
-                {data.cta2Label}
-              </Link>
-            )}
-          </div>
-        </div>
-        {!data.image && (
-          <button type="button" onClick={toggle} aria-label={state === "play" ? "Pause the film" : "Play the film"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/50 transition-colors hover:bg-white hover:text-wine">
-            {state === "play" ? <Pause size={16} aria-hidden /> : <Play size={16} className="ml-0.5" aria-hidden />}
-          </button>
-        )}
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Shop by style                                                        */
+/* Shop by style: suits standing side by side; the one you point at      */
+/* steps forward                                                         */
 /* ------------------------------------------------------------------ */
 export function Styles({ data }: { data: HomeData["styles"] }) {
+  const [at, setAt] = useState(0);
   return (
-    <section>
+    <section data-testid="styles">
       <Head h={data} />
-      <ul className="no-scrollbar mt-8 flex snap-x gap-3 overflow-x-auto scroll-pl-5 px-5 md:grid md:grid-cols-4 md:gap-5 md:px-10">
+      <ul className="mt-8 grid grid-cols-2 md:flex md:h-[78vh] md:max-h-[760px] md:min-h-[520px]">
         {data.items.map((c, i) => (
-          <li key={c.slug} className="w-[44vw] shrink-0 snap-start md:w-auto">
-            <Link href={`/category/${c.slug}`} className="group block">
-              <Unroll className="relative block aspect-[4/5] overflow-hidden bg-mist" delay={(i % 4) * 90}>
-                <span className="absolute inset-0 block transition-transform duration-[1.2s] ease-cloth group-hover:scale-[1.04]">
-                  <ProductArt p={c.product} sizes="(max-width: 768px) 44vw, 25vw" />
-                </span>
-              </Unroll>
-              <span className="mt-3 block text-[1.05rem] group-hover:underline group-hover:underline-offset-4">{c.name}</span>
+          <li key={c.slug} data-open={i === at} className="style-strip relative aspect-[3/4] min-w-0 overflow-hidden bg-mist md:aspect-auto" onMouseEnter={() => setAt(i)}>
+            <Link href={`/category/${c.slug}`} onFocus={() => setAt(i)} className="absolute inset-0 block text-white outline-offset-[-6px]">
+              {c.image ? <Image src={c.image} alt="" fill sizes="(max-width: 768px) 50vw, 40vw" unoptimized={local(c.image)} className="object-cover" /> : <ProductArt p={c.product} sizes="(max-width: 768px) 50vw, 40vw" />}
+              <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/75 to-transparent" />
+              <span className="style-name absolute bottom-4 left-4 font-display text-[1.25rem] leading-tight md:bottom-7 md:left-6 md:whitespace-nowrap md:text-[1.7rem]">{c.name}</span>
             </Link>
           </li>
         ))}
@@ -121,7 +54,7 @@ export function Styles({ data }: { data: HomeData["styles"] }) {
 /* ------------------------------------------------------------------ */
 /* Product carousel                                                     */
 /* ------------------------------------------------------------------ */
-export function Carousel({ data, items, href, cta, wished }: { data: Heading; items: HCard[]; href: string; cta: string; wished: number[] }) {
+export function Carousel({ data, items, wished }: { data: Heading; items: HCard[]; wished: number[] }) {
   const row = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
   const measure = () => {
@@ -129,15 +62,12 @@ export function Carousel({ data, items, href, cta, wished }: { data: Heading; it
     setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
   };
   useEffect(measure, []);
-  const go = (d: number) => row.current!.scrollBy({ left: d * row.current!.clientWidth * 0.8, behavior: "smooth" });
+  const go = (d: number) => row.current!.scrollBy({ left: d * row.current!.clientWidth, behavior: "smooth" });
   const arrow = "grid h-11 w-11 place-items-center rounded-full border border-line transition-colors hover:border-wine disabled:opacity-35 disabled:hover:border-line";
   return (
     <section>
       <Head h={data}>
-        <div className="flex items-center gap-6">
-          <Link href={href} className="link font-medium text-wine">
-            {cta}
-          </Link>
+        {!(edge.start && edge.end) && (
           <div className="hidden gap-2 md:flex">
             <button type="button" className={arrow} disabled={edge.start} onClick={() => go(-1)} aria-label={`Previous in ${title(data)}`}>
               <ChevronLeft size={18} aria-hidden />
@@ -146,11 +76,11 @@ export function Carousel({ data, items, href, cta, wished }: { data: Heading; it
               <ChevronRight size={18} aria-hidden />
             </button>
           </div>
-        </div>
+        )}
       </Head>
-      <ul ref={row} onScroll={measure} className="no-scrollbar mt-8 flex snap-x gap-3 overflow-x-auto scroll-pl-5 px-5 md:gap-5 md:scroll-pl-10 md:px-10">
+      <ul ref={row} onScroll={measure} className="no-scrollbar mt-8 flex snap-x gap-3 overflow-x-auto scroll-pl-5 px-5 md:mx-10 md:gap-5 md:scroll-pl-0 md:px-0">
         {items.map((p, i) => (
-          <li key={p.key} className="w-[62vw] shrink-0 snap-start sm:w-[38vw] lg:w-[23vw]">
+          <li key={p.key} className="w-[62vw] shrink-0 snap-start sm:w-[38vw] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)]">
             <ProductCard p={p} wished={wished.includes(p.id)} i={i} />
           </li>
         ))}
@@ -206,9 +136,6 @@ export function ColourRail({ data }: { data: HomeData["rack"] }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Lookbook                                                             */
-/* ------------------------------------------------------------------ */
 const Buy = ({ p }: { p?: HLink }) =>
   p ? (
     <Link href={`/product/${p.slug}`} className="link mt-2 inline-block font-medium text-wine">
@@ -216,101 +143,114 @@ const Buy = ({ p }: { p?: HLink }) =>
     </Link>
   ) : null;
 
-export function Lookbook({ data }: { data: HomeData["lookbook"] }) {
-  const [lead, ...rest] = data.items;
+/* ------------------------------------------------------------------ */
+/* Fabrics: names in large type. The chosen one wipes its photo in and   */
+/* dyes the whole section in the colour of that suit.                    */
+/* ------------------------------------------------------------------ */
+export function Fabrics({ data }: { data: HomeData["fabrics"] }) {
+  const [{ at, was }, set] = useState({ at: 0, was: 0 });
+  const go = (i: number) => set((s) => (s.at === i ? s : { at: i, was: s.at }));
+  const now = data.items[at];
   return (
-    <section className="grid gap-x-5 gap-y-10 px-5 md:grid-cols-12 md:px-10">
-      <figure className="md:col-span-6">
-        <Unroll className="relative aspect-[4/5] overflow-hidden bg-mist">
-          <Image src={lead.image} alt={lead.title + ". " + lead.caption} fill sizes="(max-width: 768px) 100vw, 50vw" unoptimized={local(lead.image)} className="object-cover" />
-        </Unroll>
-        <Caption it={lead} />
-      </figure>
-      <div className="flex flex-col justify-between gap-12 md:col-span-6 md:pl-[4vw]">
-        <div className="max-w-md">
-          <h2 className="text-[2rem] md:text-[2.75rem]">{title(data)}</h2>
-          {data.sub && <p className="mt-3 text-soft">{data.sub}</p>}
-          <Buy p={lead.product} />
+    <section data-testid="fabrics" className="text-white transition-colors duration-700 ease-cloth" style={{ backgroundColor: `color-mix(in oklab, ${now.product.colors.body} 48%, #12080a)` }}>
+      <div className="grid md:min-h-[86vh] md:grid-cols-[1fr_44vw]">
+        <div className="order-2 flex flex-col justify-center px-5 pb-12 pt-8 md:order-1 md:px-10 md:py-10">
+          <h2 className="text-[1.35rem] md:text-[1.6rem]">{title(data)}</h2>
+          {data.sub && <p className="mt-1 max-w-md text-white/85">{data.sub}</p>}
+          <ul className="mt-5 md:mt-8">
+            {data.items.map((f, i) => (
+              <li key={f.key}>
+                <button
+                  type="button"
+                  aria-pressed={i === at}
+                  onMouseEnter={() => go(i)}
+                  onFocus={() => go(i)}
+                  onClick={() => go(i)}
+                  className={"block py-1 text-left font-display text-[2.5rem] leading-[1.08] transition-[opacity,translate] duration-500 ease-cloth md:text-[min(4.8vw,7.6vh)] " + (i === at ? "translate-x-3 md:translate-x-6" : "opacity-60 hover:opacity-100")}
+                >
+                  {f.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {/* tall enough for the longest text, so nothing jumps as the fabric changes */}
+          <div aria-live="polite" className="mt-6 min-h-[7.5rem] max-w-md md:mt-7">
+            <p className="text-white/90">{now.text}</p>
+            <Link href={now.href} className="mt-4 inline-block border-b border-white/70 pb-0.5 font-medium hover:border-white">
+              Shop {now.name}
+            </Link>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 md:gap-5">
-          {rest.map((it, i) => (
-            <figure key={it.key}>
-              <Unroll className="relative aspect-[4/5] overflow-hidden bg-mist" delay={(i + 1) * 120}>
-                <Image src={it.image} alt={it.title + ". " + it.caption} fill sizes="(max-width: 768px) 50vw, 25vw" unoptimized={local(it.image)} className="object-cover" />
-              </Unroll>
-              <Caption it={it} />
-              <Buy p={it.product} />
-            </figure>
+        <Link href={`/product/${now.product.slug}`} aria-label={`${now.product.name}, ${inr(now.product.price)}`} className="relative order-1 block aspect-[4/5] overflow-hidden md:order-2 md:aspect-auto">
+          {data.items.map((f, i) => (
+            <span
+              key={f.key}
+              aria-hidden
+              className="absolute inset-0 ease-cloth"
+              style={{ zIndex: i === at ? 2 : i === was ? 1 : 0, clipPath: i === at || i === was ? "inset(0)" : "inset(100% 0 0 0)", transition: i === at ? "clip-path 0.8s" : "none" }}
+            >
+              <ProductArt p={f.product} sizes="(max-width: 767px) 100vw, 44vw" />
+            </span>
           ))}
-        </div>
+          <span className="absolute inset-x-0 bottom-0 z-[3] bg-gradient-to-t from-black/70 to-transparent px-5 pb-5 pt-16">
+            {now.product.name}, {inr(now.product.price)}
+          </span>
+        </Link>
       </div>
     </section>
   );
 }
 
-const Caption = ({ it }: { it: { title: string; caption: string } }) => (
-  <figcaption className="mt-3 text-[0.95rem]">
-    <span className="font-medium">{it.title}</span>
-    {it.caption && <span className="block text-soft">{it.caption}</span>}
-  </figcaption>
-);
-
 /* ------------------------------------------------------------------ */
-/* Shop by occasion: big names, with a suit for the one you point at    */
+/* Shop by occasion: a wall of photos, wide and narrow in turn           */
 /* ------------------------------------------------------------------ */
 export function Occasions({ data }: { data: HomeData["occasions"] }) {
-  const [at, setAt] = useState(0);
   return (
-    <section className="grid items-stretch bg-mist md:grid-cols-2">
-      <div className="px-5 py-14 md:px-10 md:py-24">
-        <h2 className="text-lg text-soft">{title(data)}</h2>
-        <ul className="mt-6">
-          {data.items.map((o, i) => (
-            <li key={o.name}>
-              <Link
-                href={`/shop?occasion=${encodeURIComponent(o.name)}`}
-                onMouseEnter={() => setAt(i)}
-                onFocus={() => setAt(i)}
-                className={"block py-1.5 font-display text-[2.6rem] leading-tight transition-colors duration-300 md:text-[4.2rem] " + (i === at ? "text-wine" : "text-wine/75 md:text-wine/35")}
-              >
-                {o.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="relative hidden min-h-[520px] overflow-hidden md:block">
+    <section data-testid="occasions">
+      <Head h={data} />
+      <ul className="mt-8 grid gap-3 px-5 md:grid-cols-12 md:gap-5 md:px-10">
         {data.items.map((o, i) => (
-          <div key={o.name} className={"absolute inset-0 transition-[clip-path] duration-1000 ease-cloth " + (i === at ? "[clip-path:inset(0)]" : "[clip-path:inset(0_0_100%_0)]")}>
-            <ProductArt p={o.product} sizes="50vw" />
-          </div>
+          <li key={o.name} className={i % 4 === 0 || i % 4 === 3 ? "md:col-span-7" : "md:col-span-5"}>
+            <Link href={`/shop?occasion=${encodeURIComponent(o.name)}`} className="group relative block aspect-[4/3] overflow-hidden bg-mist text-white md:aspect-auto md:h-[62vh] md:max-h-[600px]">
+              <Unroll className="absolute inset-0" delay={(i % 2) * 120}>
+                <span className="absolute inset-0 block transition-transform duration-[1.4s] ease-cloth group-hover:scale-[1.04]">
+                  {o.image ? <Image src={o.image} alt="" fill sizes="(max-width: 768px) 100vw, 58vw" unoptimized={local(o.image)} className="object-cover object-[50%_12%]" /> : <ProductArt p={o.product} sizes="50vw" />}
+                </span>
+                <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+                <span className="absolute bottom-5 left-5 font-display text-[2.2rem] leading-none md:bottom-8 md:left-8 md:text-[3.6rem]">{o.name}</span>
+              </Unroll>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Made to measure                                                      */
+/* Made to measure, written on the cloth itself                         */
 /* ------------------------------------------------------------------ */
 export function Steps({ data }: { data: HomeData["spotlight"] }) {
   return (
-    <section className="px-5 md:px-10">
-      <h2 className="text-[2rem] md:text-[2.75rem]">{title(data)}</h2>
-      {data.sub && <p className="mt-2 max-w-xl text-soft">{data.sub}</p>}
-      <ol className="mt-10 grid gap-10 md:auto-cols-fr md:grid-flow-col md:gap-12">
-        {data.items.map((s, i) => (
-          <li key={s.key} className="border-t border-wine pt-5">
-            <p className="font-display text-xl">
-              {i + 1}. {s.title}
-            </p>
-            <p className="mt-2 max-w-sm text-soft">{s.text}</p>
-          </li>
-        ))}
-      </ol>
-      <Link href="/policies/size-guide" className="link mt-9 inline-block font-medium text-wine">
-        Read the size guide
-      </Link>
+    <section className="relative overflow-hidden bg-wine-deep text-white">
+      {data.image && <Image src={data.image} alt="" fill sizes="100vw" unoptimized={local(data.image)} className="object-cover opacity-40" />}
+      <div className="relative bg-wine-deep/55 px-5 py-20 md:px-10 md:py-32">
+        <h2 className="max-w-3xl text-[2.4rem] md:text-[4.25rem]">{title(data)}</h2>
+        {data.sub && <p className="mt-3 max-w-xl text-white/85">{data.sub}</p>}
+        <ol className="mt-12 grid gap-10 md:mt-20 md:auto-cols-fr md:grid-flow-col md:gap-12">
+          {data.items.map((s, i) => (
+            <li key={s.key}>
+              <p className="font-display text-[1.6rem] leading-tight">
+                {i + 1}. {s.title}
+              </p>
+              <p className="mt-3 max-w-sm text-white/85">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <Link href="/policies/size-guide" className="link mt-12 inline-block font-medium">
+          Read the size guide
+        </Link>
+      </div>
     </section>
   );
 }
@@ -324,9 +264,9 @@ export function Reviews({ data }: { data: HomeData["testimonials"] }) {
       <Head h={data} />
       <ul className="no-scrollbar mt-8 flex snap-x gap-10 overflow-x-auto scroll-pl-5 px-5 md:gap-16 md:scroll-pl-10 md:px-10">
         {data.items.map((q) => (
-          <li key={q.key} className="w-[78vw] shrink-0 snap-start sm:w-[44vw] lg:w-[27vw]">
+          <li key={q.key} className="w-[78vw] shrink-0 snap-start sm:w-[46vw] lg:w-[30vw]">
             <Stars value={q.rating} />
-            <blockquote className="mt-3 text-lg leading-relaxed">{q.quote}</blockquote>
+            <blockquote className="mt-4 font-display text-[1.45rem] leading-snug md:text-[1.7rem]">{q.quote}</blockquote>
             <p className="mt-4 text-soft">
               {q.name}
               {q.city && `, ${q.city}`}
@@ -393,39 +333,166 @@ export function Press({ data }: { data: HomeData["press"] }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Button under a section                                               */
+/* ------------------------------------------------------------------ */
+export function More({ h }: { h: Heading }) {
+  if (!h.moreLabel || !h.moreHref) return null;
+  return (
+    <p className="mt-10 px-5 text-center md:mt-12">
+      <Link href={h.moreHref} className="btn-line min-w-[15rem]">
+        {h.moreLabel}
+      </Link>
+    </p>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Wide photo with a headline over it                                   */
+/* ------------------------------------------------------------------ */
+export function Banner({ data }: { data: HomeData["banner"] }) {
+  return (
+    <section data-testid="banner" className="relative h-[72svh] min-h-[440px] overflow-hidden bg-wine-deep text-white md:h-[82vh] md:max-h-[820px]">
+      <Image src={data.image} alt="" fill sizes="100vw" unoptimized={local(data.image)} className={"object-cover object-[50%_20%] " + (data.mobile ? "max-md:hidden" : "")} />
+      {data.mobile && <Image src={data.mobile} alt="" fill sizes="100vw" unoptimized={local(data.mobile)} className="object-cover md:hidden" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 px-5 pb-10 md:px-10 md:pb-14">
+        <h2 className="max-w-2xl text-[2.6rem] md:text-[4.5rem]">{title(data)}</h2>
+        {data.sub && <p className="mt-3 max-w-md text-white/90">{data.sub}</p>}
+        {data.moreLabel && data.moreHref && (
+          <Link href={data.moreHref} className="mt-7 inline-flex min-h-12 items-center bg-white px-8 font-medium text-wine transition-colors hover:bg-mist">
+            {data.moreLabel}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Shop by colour: one suit from each colour family, side by side       */
+/* ------------------------------------------------------------------ */
+export function Colours({ data }: { data: HomeData["colours"] }) {
+  return (
+    <section data-testid="colours">
+      <Head h={data} />
+      <ul className="no-scrollbar mt-8 flex snap-x gap-2 overflow-x-auto scroll-pl-5 px-5 md:mx-10 md:gap-3 md:scroll-pl-0 md:px-0">
+        {data.items.map((c) => (
+          <li key={c.key} className="w-[34vw] shrink-0 snap-start sm:w-[22vw] md:w-auto md:min-w-[104px] md:flex-1">
+            <Link href={`/shop?colour=${c.key}`} className="group block">
+              <span className="relative block aspect-[2/3] overflow-hidden bg-mist">
+                <span className="absolute inset-0 block transition-transform duration-[1.2s] ease-cloth group-hover:scale-[1.06]">
+                  <ProductArt p={c.product} sizes="(max-width: 768px) 34vw, 14vw" />
+                </span>
+              </span>
+              <span className="mt-2.5 block font-medium group-hover:underline group-hover:underline-offset-4">{c.label}</span>
+              <span className="block text-[0.9rem] text-soft">
+                {c.count} {c.count === 1 ? "piece" : "pieces"}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Services                                                             */
+/* ------------------------------------------------------------------ */
+export function Services({ data }: { data: HomeData["services"] }) {
+  return (
+    <section data-testid="services">
+      <Head h={data} />
+      <ul className="mt-8 grid gap-x-5 gap-y-10 px-5 sm:grid-cols-2 md:px-10 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+        {data.items.map((x, i) => {
+          const body = (
+            <>
+              {x.image && (
+                <Unroll className="relative aspect-[5/4] overflow-hidden bg-mist" delay={(i % 4) * 90}>
+                  <Image src={x.image} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized={local(x.image)} className="object-cover object-top" />
+                </Unroll>
+              )}
+              <span className="mt-4 block font-display text-[1.45rem] leading-tight group-hover:text-wine">{x.title}</span>
+              {x.text && <span className="mt-1.5 block max-w-sm text-soft">{x.text}</span>}
+            </>
+          );
+          return (
+            <li key={x.key}>
+              {x.href ? (
+                <Link href={x.href} className="group block">
+                  {body}
+                </Link>
+              ) : (
+                body
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Latest journal posts                                                 */
+/* ------------------------------------------------------------------ */
+export function Journal({ data }: { data: HomeData["journal"] }) {
+  return (
+    <section data-testid="journal">
+      <Head h={data} />
+      <ul className="mt-8 grid gap-x-5 gap-y-10 px-5 md:grid-cols-3 md:px-10">
+        {data.posts.map((p, i) => (
+          <li key={p.slug}>
+            <Link href={`/journal/${p.slug}`} className="group block">
+              <JournalCover cover={p.cover} title="" i={i} className="aspect-[4/3]" />
+              <span className="mt-4 block font-display text-[1.45rem] leading-snug group-hover:text-wine">{p.title}</span>
+              <span className="mt-1.5 line-clamp-2 block text-soft">{p.excerpt}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Visit                                                                */
 /* ------------------------------------------------------------------ */
 export function Visit({ data }: { data: HomeData["visit"] }) {
+  const body = (
+    <>
+      <h2 className="text-[2.4rem] md:text-[4.25rem]">{title(data)}</h2>
+      {data.sub && <p className="mt-4 max-w-md">{data.sub}</p>}
+      <ul className="mt-7 space-y-4">
+        {data.stores.slice(0, 3).map((x) => (
+          <li key={x.id} className="max-w-sm">
+            <p className="font-medium">{x.name}</p>
+            <p>
+              {x.address}, {x.city}
+            </p>
+            {x.hours && <p>{x.hours}</p>}
+            {x.mapUrl && (
+              <a href={x.mapUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                Directions
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Link href="/appointments" className="btn-pink mt-8">
+        Book a visit or video call
+      </Link>
+    </>
+  );
   return (
-    <section className="grid gap-10 px-5 md:grid-cols-12 md:px-10">
-      {data.image && (
-        <Unroll className="relative aspect-[16/10] overflow-hidden bg-mist md:col-span-7">
-          <Image src={data.image} alt="The GeetVastra showroom" fill sizes="(max-width: 768px) 100vw, 60vw" unoptimized={local(data.image)} className="object-cover" />
-        </Unroll>
+    <section>
+      {data.image ? (
+        <Wall image={data.image} className="md:min-h-[86vh]">
+          {body}
+        </Wall>
+      ) : (
+        <div className="px-5 md:px-10">{body}</div>
       )}
-      <div className="self-center md:col-span-5 md:pl-[3vw]">
-        <h2 className="text-[2rem] md:text-[2.75rem]">{title(data)}</h2>
-        {data.sub && <p className="mt-3 max-w-md text-soft">{data.sub}</p>}
-        <ul className="mt-6 space-y-4">
-          {data.stores.slice(0, 3).map((x) => (
-            <li key={x.id}>
-              <p className="font-medium">{x.name}</p>
-              <p className="text-soft">
-                {x.address}, {x.city}
-              </p>
-              {x.hours && <p className="text-soft">{x.hours}</p>}
-              {x.mapUrl && (
-                <a href={x.mapUrl} target="_blank" rel="noopener noreferrer" className="text-wine underline underline-offset-4">
-                  Directions
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-        <Link href="/appointments" className="btn-pink mt-8">
-          Book a visit or video call
-        </Link>
-      </div>
     </section>
   );
 }

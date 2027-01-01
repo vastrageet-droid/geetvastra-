@@ -1,6 +1,7 @@
 import { Palette, Ruler, Scissors } from "lucide-react";
 import type { Metadata } from "next";
 import { cancelMyAppointment, myAppointments } from "@/app/actions/appointments";
+import { PageHead } from "@/components/store/page-head";
 import { AppointmentForm } from "@/components/store/appointment-form";
 import { getUser } from "@/lib/auth";
 import { storeOptions } from "@/lib/stores";
@@ -21,16 +22,14 @@ export default async function Page() {
   const mine = u ? await myAppointments() : [];
   const upcoming = mine.filter((a) => a.status === "requested" || a.status === "confirmed");
   return (
-    <div className="mx-auto mt-10 grid max-w-6xl gap-10 md:grid-cols-[1fr_480px]">
+    <>
+    <PageHead title="Talk to a stylist" text="Not sure about your size, the right colour, or what to wear to each function? Book a video call or come to the studio. No obligation to buy." image="/images/people/w-yellow.webp" />
+    <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_480px]">
       <div>
-        <h1 className="mt-3 text-[2rem] md:text-[2.75rem]">
-          Talk to a stylist.
-        </h1>
-        <p className="mt-4 max-w-lg text-soft">Not sure about your size, the right colour, or what to wear to each function? Book a video call or come to the studio. No obligation to buy.</p>
         <ul className="mt-8 space-y-5">
           {STEPS.map(([Icon, t, d]) => (
             <li key={t} className="flex gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center bg-white text-wine">
+              <span className="grid h-12 w-12 shrink-0 place-items-center bg-mist text-wine">
                 <Icon size={22} aria-hidden />
               </span>
               <div>
@@ -61,5 +60,6 @@ export default async function Page() {
       </div>
       <AppointmentForm name={u?.name ?? ""} phone={u?.phone ? u.phone.replace(/\D/g, "").slice(-10) : ""} stores={stores} />
     </div>
+    </>
   );
 }

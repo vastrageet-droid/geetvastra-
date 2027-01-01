@@ -60,36 +60,49 @@ export async function submitReview(_: FormState, fd: FormData): Promise<FormStat
 /* ---------- contact & newsletter ---------- */
 export async function sendMessage(_: FormState, fd: FormData): Promise<FormState> {
   const p = z
-    .object({ name: z.string().trim().min(2).max(80), email: z.email().max(200), subject: z.string().trim().max(150).default(""), body: z.string().trim().min(10, "Message is too short").max(4000, "Please keep it under 4,000 characters") })
-    .safeParse({ name: fd.get("name") ?? "", email: fd.get("email") ?? "", subject: fd.get("subject") ?? "", body: fd.get("body") ?? "" });
+    .object({ name: z.string().trim().min(2, "Please enter your name").max(80), email: z.union([z.literal(""), z.email("Check the email, or leave it empty").max(200)]), subject: z.string().trim().max(150).default(""), body: z.string().trim().min(10, "Message is too short").max(4000, "Please keep it under 4,000 characters") })
+    .safeParse({ name: fd.get("name") ?? "", email: String(fd.get("email") ?? "").trim(), subject: fd.get("subject") ?? "", body: fd.get("body") ?? "" });
   if (!p.success) return { error: p.error.issues[0].message };
+  const phone = normalizePhone(String(fd.get("phone") ?? ""));
+  if (!phone) return { error: "Enter a valid 10-digit mobile number" };
   if (await limited("message", 5, 3600)) return { error: TOO_MANY };
   const db = await getDb();
-  await db.insert(s.messages).values(p.data);
+  await db.insert(s.messages).values({ ...p.data, phone });
   await notify({
     event: "message_received",
-    email: p.data.email,
+    phone,
+    email: p.data.email || null,
+    optional: true,
     subject: "We have your message",
     text: `Hi ${firstName(p.data.name)}, thank you for writing to GeetVastra. A real person will reply within one working day.
 
 Your message: "${p.data.body.slice(0, 400)}${p.data.body.length > 400 ? "…" : ""}"`,
   });
-  await notifyStaff({ event: "message", subject: `Message from ${p.data.name}${p.data.subject ? ": " + p.data.subject : ""}`, text: `${p.data.name} <${p.data.email}> wrote:
+  await notifyStaff({ event: "message", subject: `Message from ${p.data.name}${p.data.subject ? ": " + p.data.subject : ""}`, text: `${p.data.name} (${[phone, p.data.email].filter(Boolean).join(", ")}) wrote:
 
 ${p.data.body}`, path: "/admin/messages" });
   return { ok: "Thanks — we'll reply within one working day." };
 }
 
-export async function subscribe(email: string): Promise<{ ok: boolean; message: string }> {
-  const p = z.email().max(200).safeParse(String(email ?? "").trim().toLowerCase());
-  if (!p.success) return { ok: false, message: "Enter a valid email" };
+/** Joins the new-collection list. The mobile number is needed; the email is optional. */
+export async function subscribe(rawPhone: string, rawEmail = ""): Promise<{ ok: boolean; message: string }> {
+  const phone = normalizePhone(String(rawPhone ?? ""));
+  if (!phone) return { ok: false, message: "Enter a valid 10-digit mobile number" };
+  const p = z.union([z.literal(""), z.email().max(200)]).safeParse(String(rawEmail ?? "").trim().toLowerCase());
+  if (!p.success) return { ok: false, message: "Check the email, or leave it empty" };
   if (await limited("subscribe", 5, 3600)) return { ok: false, message: TOO_MANY };
   const db = await getDb();
-  const fresh = await db.insert(s.subscribers).values({ email: p.data }).onConflictDoNothing().returning({ email: s.subscribers.email });
+  const email = p.data || null;
+  const fresh = await db.insert(s.subscribers).values({ phone }).onConflictDoNothing().returning({ id: s.subscribers.id });
+  // an email already on the list with another number stays where it is
+  if (email && fresh.length && !(await db.query.subscribers.findFirst({ where: eq(s.subscribers.email, email), columns: { id: true } })))
+    await db.update(s.subscribers).set({ email }).where(eq(s.subscribers.id, fresh[0].id));
   if (fresh.length)
     await notify({
       event: "newsletter_welcome",
-      email: p.data,
+      phone,
+      email,
+      optional: true,
       subject: "Welcome to GeetVastra",
       text: "Thank you for joining us. You will hear about new collections, festive edits and private sales before anyone else, and never more than a few times a month.",
       cta: { label: "See the latest collection", url: `${SITE()}/shop` },

@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { BuyBox, Gallery, PageTracker, ProductCard, ReviewForm, ShareButton, Stars, WishlistButton } from "@/components/store/ui";
 import { getUser } from "@/lib/auth";
 import { inr, KIND_LABEL } from "@/lib/data";
+import { Wall } from "@/components/wall";
 import { HelpfulButton, NotifyMe, RecentlyViewed } from "@/components/store/extras";
 import { prettyPhone } from "@/lib/otp";
 import { getProduct, getSettings, wishlistIds } from "@/lib/store";
@@ -156,6 +157,14 @@ export default async function ProductPage({ params }: P) {
           </details>
         </div>
       </div>
+
+      <Wall image="/images/people/w-yellow.webp" className="-mx-5 mt-20 md:-mx-10 md:min-h-[440px] min-[1480px]:mx-0">
+        <h2 className="text-[2.2rem] md:text-[3rem]">Not sure about the size or colour?</h2>
+        <p className="mt-3 max-w-sm">Talk to a stylist on a free video call. We measure with you and note every change before stitching starts.</p>
+        <Link href="/appointments" className="btn-pink mt-6">
+          Book a free video call
+        </Link>
+      </Wall>
 
       <section id="reviews" className="mt-20 grid gap-10 md:grid-cols-[300px_1fr]">
         <div>

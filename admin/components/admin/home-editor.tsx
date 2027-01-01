@@ -5,7 +5,7 @@ import { ArrowDown, ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useTransition } from "react";
 import { resetHomeBlock, saveHomeBlock } from "@/app/actions/admin";
 import type { FormState } from "@/app/actions/auth";
-import { SECTION_LABELS, type HomeConfig, type SectionKey } from "@/lib/home-types";
+import { ROW_KEYS, SECTION_LABELS, type HomeConfig, type SectionKey } from "@/lib/home-types";
 import { Msg } from "./ui";
 
 export type PickProduct = { slug: string; name: string; kind: string; status: string; color: string; price: number };
@@ -157,12 +157,14 @@ function Rows<T>({ items, onChange, make, render, max, min = 0, noun }: { items:
   );
 }
 
-type H = { eyebrow: string; pre: string; word: string; sub: string };
+type H = { eyebrow: string; pre: string; word: string; sub: string; moreLabel: string; moreHref: string };
 function HeadingFields<T extends H>({ v, set }: { v: T; set: (v: T) => void }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Text label="Heading" value={[v.pre, v.word].filter(Boolean).join(" ")} onChange={(x) => set({ ...v, pre: x, word: "" })} wide />
       <Text label="Sub-heading" value={v.sub} onChange={(x) => set({ ...v, sub: x })} wide area />
+      <Text label="Button under the section (blank hides it)" value={v.moreLabel} onChange={(x) => set({ ...v, moreLabel: x })} placeholder="View all products" />
+      <Text label="Button link" value={v.moreHref} onChange={(x) => set({ ...v, moreHref: x })} placeholder="/shop or /category/anarkalis" />
     </div>
   );
 }
@@ -177,12 +179,12 @@ function LinkFields({ v, set }: { v: { label: string; href: string }; set: (v: {
 }
 
 /** Product rows shared by the carousels and the rail. */
-function PickRows({ noun, max, items, onChange, products }: { noun: string; max: number; items: { key: string; slug: string; image: string }[]; onChange: (v: { key: string; slug: string; image: string }[]) => void; products: PickProduct[] }) {
+function PickRows({ noun, max, min = 1, items, onChange, products }: { noun: string; max: number; min?: number; items: { key: string; slug: string; image: string }[]; onChange: (v: { key: string; slug: string; image: string }[]) => void; products: PickProduct[] }) {
   return (
     <Rows
       noun={noun}
       items={items}
-      min={1}
+      min={min}
       max={max}
       onChange={onChange}
       make={() => ({ key: key(), slug: products[0]?.slug ?? "", image: "" })}
@@ -329,9 +331,91 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="nav"
         title="Store menu"
-        hint="links next to Shop in the header, the first 4 show on desktop"
+        hint="header links and dropdowns with their categories"
         initial={config.nav}
-        render={(v, set) => <Rows noun="link" items={v.links} min={1} max={12} make={() => ({ label: "New link", href: "/shop" })} onChange={(links) => set({ links })} render={(it, s) => <LinkFields v={it} set={s} />} />}
+        render={(v, set) => (
+          <>
+            <div>
+              <p className="label">Plain links (5 or fewer fit best)</p>
+              <Rows noun="link" items={v.links} max={12} make={() => ({ label: "New link", href: "/shop" })} onChange={(links) => set({ ...v, links })} render={(it, s) => <LinkFields v={it} set={s} />} />
+            </div>
+            <div>
+              <p className="label">Dropdowns (the first opens the menu, the others come after the links)</p>
+              <Rows
+                noun="dropdown"
+                items={v.menus}
+                max={5}
+                onChange={(menus) => set({ ...v, menus })}
+                make={() => ({ key: key(), label: "New menu", groups: [{ key: key(), title: "Shop by", auto: false, links: [{ label: "All products", href: "/shop" }] }], image: "", imageLabel: "", imageHref: "" })}
+                render={(m, s) => (
+                  <details>
+                    <summary className="cursor-pointer font-semibold">
+                      {m.label} <span className="text-xs font-normal text-[#A2918B]">{m.groups.length} groups, open to edit</span>
+                    </summary>
+                    <div className="mt-3 space-y-4">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Text label="Name in the header" value={m.label} onChange={(label) => s({ ...m, label })} />
+                        <Media label="Photo in the dropdown (portrait 4:5, optional)" value={m.image} onChange={(image) => s({ ...m, image })} />
+                        <Text label="Text under the photo" value={m.imageLabel} onChange={(imageLabel) => s({ ...m, imageLabel })} />
+                        <Text label="Photo link" value={m.imageHref} onChange={(imageHref) => s({ ...m, imageHref })} placeholder="/category/anarkalis" />
+                      </div>
+                      <Rows
+                        noun="group"
+                        items={m.groups}
+                        max={6}
+                        onChange={(groups) => s({ ...m, groups })}
+                        make={() => ({ key: key(), title: "New group", auto: false, links: [{ label: "New link", href: "/shop" }] })}
+                        render={(g, sg) => (
+                          <div className="space-y-2">
+                            <Text label="Group heading" value={g.title} onChange={(title) => sg({ ...g, title })} />
+                            <label className="flex items-center gap-2 text-sm">
+                              <input type="checkbox" checked={g.auto} onChange={() => sg({ ...g, auto: !g.auto })} className="accent-[#5A1A2B]" /> List every active category here, then the links below
+                            </label>
+                            <Rows noun="link" items={g.links} max={24} make={() => ({ label: "New link", href: "/shop" })} onChange={(links) => sg({ ...g, links })} render={(l, sl) => <LinkFields v={l} set={sl} />} />
+                          </div>
+                        )}
+                      />
+                    </div>
+                  </details>
+                )}
+              />
+            </div>
+            <p className="text-xs text-[#6E5C57]">
+              Links can open a filtered shop page: /shop?fabric=Silk+velvet, /shop?colour=red, /shop?occasion=Wedding, /shop?max=10000, or /shop?q=word to match a product&apos;s name, work or tags.
+            </p>
+          </>
+        )}
+      />
+
+      <Card
+        block="popup"
+        title="Popup"
+        hint="opens once per visitor, never on cart, checkout or account pages"
+        initial={config.popup}
+        render={(v, set) => (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" checked={v.enabled} onChange={() => set({ ...v, enabled: !v.enabled })} className="accent-[#5A1A2B]" /> Show the popup
+            </label>
+            <Text label="Headline" value={v.title} onChange={(title) => set({ ...v, title })} wide />
+            <Text label="Text" value={v.text} onChange={(text) => set({ ...v, text })} wide area />
+            <Media label="Photo (portrait, optional)" value={v.image} onChange={(image) => set({ ...v, image })} />
+            <label className="flex items-center gap-2 self-end pb-2 text-sm">
+              <input type="checkbox" checked={v.signup} onChange={() => set({ ...v, signup: !v.signup })} className="accent-[#5A1A2B]" /> Ask for a mobile number, email optional (adds to subscribers)
+            </label>
+            <Text label="Link label (blank hides it)" value={v.ctaLabel} onChange={(ctaLabel) => set({ ...v, ctaLabel })} />
+            <Text label="Link" value={v.ctaHref} onChange={(ctaHref) => set({ ...v, ctaHref })} placeholder="/shop" />
+            <label>
+              <span className="label">Opens after (seconds)</span>
+              <input type="number" min={0} max={120} value={v.delay} onChange={(e) => set({ ...v, delay: Number(e.target.value) })} className="input" />
+            </label>
+            <label>
+              <span className="label">Once closed, stays away for (days)</span>
+              <input type="number" min={1} max={365} value={v.days} onChange={(e) => set({ ...v, days: Number(e.target.value) })} className="input" />
+            </label>
+            <p className="text-xs text-[#6E5C57] sm:col-span-2">Visitors who closed it see it again only after those days, or when you change the headline.</p>
+          </div>
+        )}
       />
 
       <Card
@@ -339,24 +423,31 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
         title={SECTION_LABELS.hero}
         initial={config.hero}
         render={(v, set) => (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Text label="Headline" value={v.title} onChange={(title) => set({ ...v, title })} wide />
-            <Text label="Line under it" value={v.sub} onChange={(sub) => set({ ...v, sub })} wide />
-            <Text label="Main button label" value={v.cta1Label} onChange={(x) => set({ ...v, cta1Label: x })} />
-            <Text label="Main button link" value={v.cta1Href} onChange={(x) => set({ ...v, cta1Href: x })} placeholder="/shop" />
-            <Text label="Second button label (blank hides it)" value={v.cta2Label} onChange={(x) => set({ ...v, cta2Label: x })} />
-            <Text label="Second button link" value={v.cta2Href} onChange={(x) => set({ ...v, cta2Href: x })} />
-            <div className="sm:col-span-2">
-              <Media label="Photo to show instead of the showroom film (blank = film)" value={v.image} onChange={(x) => set({ ...v, image: x })} />
-            </div>
-          </div>
+          <Rows
+            noun="slide"
+            items={v.slides}
+            min={1}
+            max={6}
+            onChange={(slides) => set({ ...v, slides })}
+            make={() => ({ key: key(), image: "", mobile: "", title: "", sub: "", ctaLabel: "Shop suits", ctaHref: "/shop" })}
+            render={(it, s) => (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Text label="Headline" value={it.title} onChange={(title) => s({ ...it, title })} wide />
+                <Text label="Line under it" value={it.sub} onChange={(sub) => s({ ...it, sub })} wide />
+                <Text label="Button label (blank hides it)" value={it.ctaLabel} onChange={(ctaLabel) => s({ ...it, ctaLabel })} />
+                <Text label="Button link" value={it.ctaHref} onChange={(ctaHref) => s({ ...it, ctaHref })} placeholder="/shop" />
+                <Media label="Wide photo (16:10, 2400 px, required)" value={it.image} onChange={(image) => s({ ...it, image })} />
+                <Media label="Phone photo (upright, blank crops the wide one)" value={it.mobile} onChange={(mobile) => s({ ...it, mobile })} />
+              </div>
+            )}
+          />
         )}
       />
 
       <Card
         block="styles"
         title={SECTION_LABELS.styles}
-        hint="tiles come from your categories"
+        hint="tiles come from your categories, change their photos in Categories"
         initial={config.styles}
         render={(v, set) => (
           <>
@@ -379,28 +470,105 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       />
 
       <Card
-        block="lookbook"
-        title={SECTION_LABELS.lookbook}
-        hint="hidden while empty, 3 photos work best"
-        initial={config.lookbook}
+        block="models"
+        title={SECTION_LABELS.models}
+        hint="hidden while empty, 4 to 8 photos work best"
+        initial={config.models}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
             <Rows
               noun="look"
               items={v.items}
-              max={8}
+              max={12}
               onChange={(items) => set({ ...v, items })}
               make={() => ({ key: key(), image: "", title: "", caption: "", slug: "" })}
               render={(it, s) => (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Text label="Title" value={it.title} onChange={(title) => s({ ...it, title })} />
                   <Text label="Caption" value={it.caption} onChange={(caption) => s({ ...it, caption })} placeholder="Mul cotton kurta, zari dupatta" />
-                  <Media label="Model photo (portrait 4:5, required)" value={it.image} onChange={(image) => s({ ...it, image })} />
+                  <Media label="Model photo (landscape 3:2, plain wall behind her, required)" value={it.image} onChange={(image) => s({ ...it, image })} />
                   <OptionalProduct value={it.slug} onChange={(slug) => s({ ...it, slug })} products={P} />
                 </div>
               )}
             />
+          </>
+        )}
+      />
+
+      <Card
+        block="details"
+        title={SECTION_LABELS.details}
+        hint="the photo zooms to each detail"
+        initial={config.details}
+        render={(v, set) => (
+          <>
+            <HeadingFields v={v} set={set} />
+            <div className="flex flex-wrap items-end gap-4">
+              <Media label="Model photo (portrait 4:5)" value={v.image} onChange={(image) => set({ ...v, image })} />
+              <OptionalProduct value={v.slug} onChange={(slug) => set({ ...v, slug })} products={P} />
+            </div>
+            {v.image && (
+              <div className="relative aspect-[4/5] w-56 overflow-hidden rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={v.image} alt="" className="h-full w-full object-cover" />
+                {v.points.map((p, i) => (
+                  <span key={i} className="absolute grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-xs font-bold text-[#5A1A2B] shadow" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                    {i + 1}
+                  </span>
+                ))}
+              </div>
+            )}
+            <Rows
+              noun="detail"
+              items={v.points}
+              max={6}
+              onChange={(points) => set({ ...v, points })}
+              make={() => ({ key: key(), x: 50, y: 50, title: "", text: "" })}
+              render={(it, s) => (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Text label="Title" value={it.title} onChange={(title) => s({ ...it, title })} />
+                  <Text label="Text" value={it.text} onChange={(text) => s({ ...it, text })} />
+                  <label>
+                    <span className="label">Move left or right</span>
+                    <input type="range" min={0} max={100} value={it.x} onChange={(e) => s({ ...it, x: Number(e.target.value) })} className="w-full accent-[#5A1A2B]" />
+                  </label>
+                  <label>
+                    <span className="label">Move up or down</span>
+                    <input type="range" min={0} max={100} value={it.y} onChange={(e) => s({ ...it, y: Number(e.target.value) })} className="w-full accent-[#5A1A2B]" />
+                  </label>
+                </div>
+              )}
+            />
+          </>
+        )}
+      />
+
+      <Card
+        block="fabrics"
+        title={SECTION_LABELS.fabrics}
+        hint="5 or 6 fabrics work best"
+        initial={config.fabrics}
+        render={(v, set) => (
+          <>
+            <HeadingFields v={v} set={set} />
+            <Rows
+              noun="fabric"
+              items={v.items}
+              max={8}
+              onChange={(items) => set({ ...v, items })}
+              make={() => ({ key: key(), name: "", text: "", slug: P[0]?.slug ?? "", image: "", href: "/shop" })}
+              render={(it, s) => (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Text label="Fabric name" value={it.name} onChange={(name) => s({ ...it, name })} />
+                  <Text label="Link" value={it.href} onChange={(href) => s({ ...it, href })} placeholder="/shop?fabric=Raw+silk" />
+                  <Text label="How it feels" value={it.text} onChange={(text) => s({ ...it, text })} wide area />
+                  <OptionalProduct value={it.slug} onChange={(slug) => s({ ...it, slug })} products={P} />
+                  <Media label="Photo (portrait, blank uses the suit's own photo)" value={it.image} onChange={(image) => s({ ...it, image })} />
+                </div>
+              )}
+            />
+            <p className="text-xs text-[#6E5C57]">Every fabric needs a suit: the section takes its background from that suit&apos;s colour.</p>
           </>
         )}
       />
@@ -418,18 +586,69 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
         )}
       />
 
+      {ROW_KEYS.map((k) => (
+        <Card
+          key={k}
+          block={k}
+          title={SECTION_LABELS[k]}
+          hint={config[k].items.length ? "your own picks" : "fills itself from the button link"}
+          initial={config[k]}
+          render={(v, set) => (
+            <>
+              <HeadingFields v={v} set={set} />
+              <p className="text-xs text-[#6E5C57]">With no suits below, the row shows the first 12 products of the button link. Add suits to choose them yourself.</p>
+              <PickRows noun="suit" min={0} max={16} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
+            </>
+          )}
+        />
+      ))}
+
       <Card
-        block="muses"
-        title={SECTION_LABELS.muses}
-        hint="your latest pieces"
-        initial={config.muses}
+        block="banner"
+        title={SECTION_LABELS.banner}
+        hint="hidden without a photo"
+        initial={config.banner}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <PickRows noun="suit" max={16} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
+            <div className="flex flex-wrap gap-6">
+              <Media label="Wide photo (16:9, 2400 px)" value={v.image} onChange={(image) => set({ ...v, image })} />
+              <Media label="Phone photo (upright, blank crops the wide one)" value={v.mobile} onChange={(mobile) => set({ ...v, mobile })} />
+            </div>
           </>
         )}
       />
+
+      <Card block="colours" title={SECTION_LABELS.colours} hint="tiles come from the colours of your products" initial={config.colours} render={(v, set) => <HeadingFields v={v} set={set} />} />
+
+      <Card
+        block="services"
+        title={SECTION_LABELS.services}
+        hint="hidden while empty, 3 or 4 cards work best"
+        initial={config.services}
+        render={(v, set) => (
+          <>
+            <HeadingFields v={v} set={set} />
+            <Rows
+              noun="card"
+              items={v.items}
+              max={6}
+              onChange={(items) => set({ ...v, items })}
+              make={() => ({ key: key(), title: "", text: "", image: "", href: "" })}
+              render={(it, s) => (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Text label="Title" value={it.title} onChange={(title) => s({ ...it, title })} />
+                  <Text label="Link (optional)" value={it.href} onChange={(href) => s({ ...it, href })} placeholder="/appointments" />
+                  <Text label="Text" value={it.text} onChange={(text) => s({ ...it, text })} wide area />
+                  <Media label="Photo (landscape 5:4)" value={it.image} onChange={(image) => s({ ...it, image })} />
+                </div>
+              )}
+            />
+          </>
+        )}
+      />
+
+      <Card block="journal" title={SECTION_LABELS.journal} hint="shows the three latest published posts" initial={config.journal} render={(v, set) => <HeadingFields v={v} set={set} />} />
 
       <Card
         block="occasions"
@@ -439,6 +658,19 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
+            <Rows
+              noun="photo"
+              items={v.photos}
+              max={12}
+              onChange={(photos) => set({ ...v, photos })}
+              make={() => ({ key: key(), occasion: "", image: "" })}
+              render={(it, s) => (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Text label="Occasion (as written on the product)" value={it.occasion} onChange={(occasion) => s({ ...it, occasion })} />
+                  <Media label="Photo (square)" value={it.image} onChange={(image) => s({ ...it, image })} />
+                </div>
+              )}
+            />
           </>
         )}
       />
@@ -451,6 +683,7 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
+            <Media label="Wide photo above the steps (optional)" value={v.image} onChange={(image) => set({ ...v, image })} />
             <Rows
               noun="step"
               items={v.items}
@@ -484,12 +717,11 @@ export function HomeEditor({ config, products }: { config: HomeConfig; products:
       <Card
         block="bridal"
         title={SECTION_LABELS.bridal}
-        hint="links to the Shaadi edit category"
+        hint="wedding suits you pick"
         initial={config.bridal}
         render={(v, set) => (
           <>
             <HeadingFields v={v} set={set} />
-            <Text label="Link label" value={v.cta} onChange={(cta) => set({ ...v, cta })} />
             <PickRows noun="wedding suit" max={12} items={v.items} onChange={(items) => set({ ...v, items })} products={P} />
           </>
         )}

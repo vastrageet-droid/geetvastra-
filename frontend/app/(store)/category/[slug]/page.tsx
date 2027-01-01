@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductListing } from "@/components/store/listing";
+import { PageHead } from "@/components/store/page-head";
 import { listCategories } from "@/lib/store";
+import { STYLE_BANNERS } from "@gv/shared/photos";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -19,12 +21,17 @@ export default async function CategoryPage({ params, searchParams }: P) {
   if (!c) notFound();
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-sm text-soft">
-        <a href="/" className="hover:text-ink">Home</a> / <a href="/shop" className="hover:text-ink">Shop</a> / <span className="text-ink">{c.name}</span>
-      </nav>
-      <h1 className="mt-3 text-[2rem] md:text-[2.75rem]">{c.name}</h1>
-      <p className="mt-2 max-w-lg text-sm text-soft">{c.description}</p>
-      <div className="no-scrollbar mt-6 flex gap-7 overflow-x-auto">
+      <PageHead
+        title={c.name}
+        text={c.description}
+        image={c.image || STYLE_BANNERS[c.slug]}
+        crumb={
+          <nav aria-label="Breadcrumb" className="mb-3 text-sm">
+            <a href="/" className="hover:underline">Home</a> / <a href="/shop" className="hover:underline">Shop</a> / <span>{c.name}</span>
+          </nav>
+        }
+      />
+      <div className="no-scrollbar flex gap-7 overflow-x-auto">
         {cats.map((x) => (
           <a key={x.slug} href={`/category/${x.slug}`} className={"shrink-0 whitespace-nowrap " + "border-b py-1.5 transition-colors " + (x.slug === slug ? "border-wine text-wine" : "border-transparent text-soft hover:text-ink")}>
             {x.name}

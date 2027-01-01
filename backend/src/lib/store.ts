@@ -75,6 +75,8 @@ export type Filters = {
   /** marked down (MRP above price) */
   sale?: boolean;
   fabric?: string;
+  /** colour family, see @gv/shared/colours */
+  colour?: string;
   size?: string;
   sort?: "new" | "price-asc" | "price-desc" | "rating" | "popular" | "discount";
   page?: number;
@@ -91,6 +93,7 @@ const ratingSq = (db: Awaited<ReturnType<typeof getDb>>) =>
 
 export { PAGE_SIZE } from "@gv/shared/catalog";
 import { PAGE_SIZE } from "@gv/shared/catalog";
+import { colourOf } from "@gv/shared/colours";
 
 export async function listProducts(f: Filters = {}) {
   await syncSales();
@@ -99,7 +102,7 @@ export async function listProducts(f: Filters = {}) {
   const where: SQL[] = [eq(s.products.status, "active")];
   if (f.q) {
     const like = `%${f.q.trim()}%`;
-    where.push(or(ilike(s.products.name, like), ilike(s.products.line, like), ilike(s.products.description, like), ilike(s.products.occasion, like), ilike(s.products.pattern, like))!);
+    where.push(or(ilike(s.products.name, like), ilike(s.products.line, like), ilike(s.products.description, like), ilike(s.products.occasion, like), ilike(s.products.pattern, like), ilike(s.products.fabric, like), ilike(s.products.work, like), sql`${s.products.tags}::text ilike ${like}`)!);
   }
   if (f.category) where.push(eq(s.categories.slug, f.category));
   if (f.occasion) where.push(eq(s.products.occasion, f.occasion));
@@ -110,6 +113,11 @@ export async function listProducts(f: Filters = {}) {
   if (f.ready) where.push(sql`(not ${s.products.madeToOrder} and ${s.products.stock} > 0)`);
   if (f.sale) where.push(sql`${s.products.mrp} > ${s.products.price}`);
   if (f.fabric) where.push(eq(s.products.fabric, f.fabric));
+  if (f.colour) {
+    const all = await db.select({ id: s.products.id, colors: s.products.colors }).from(s.products).where(eq(s.products.status, "active"));
+    const ids = all.filter((x) => colourOf(x.colors.body) === f.colour).map((x) => x.id);
+    where.push(ids.length ? inArray(s.products.id, ids) : sql`false`);
+  }
   if (f.size) where.push(f.size === "Custom" ? eq(s.products.customSize, true) : sql`${s.products.sizes} @> ${JSON.stringify([f.size])}::jsonb`);
   if (f.ids) where.push(f.ids.length ? inArray(s.products.id, f.ids) : sql`false`);
 

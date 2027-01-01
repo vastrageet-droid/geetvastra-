@@ -219,6 +219,8 @@ export const events = pgTable(
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  phone: text("phone").notNull().default(""),
+  /** "" when the customer gave only a mobile number */
   email: text("email").notNull(),
   subject: text("subject").notNull().default(""),
   body: text("body").notNull(),
@@ -226,8 +228,11 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** People who asked to hear about new collections: a mobile number, with an email if they gave one. */
 export const subscribers = pgTable("subscribers", {
-  email: text("email").primaryKey(),
+  id: serial("id").primaryKey(),
+  phone: text("phone").unique(),
+  email: text("email").unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

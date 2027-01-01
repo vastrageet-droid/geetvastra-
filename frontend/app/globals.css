@@ -173,6 +173,29 @@ body.locked {
   }
 }
 
+/* Homepage sections rise into place, and photos fade in once they have loaded */
+.rise {
+  opacity: 0;
+  translate: 0 36px;
+  transition: opacity 0.9s var(--ease-cloth), translate 0.9s var(--ease-cloth);
+}
+.rise[data-in] {
+  opacity: 1;
+  translate: none;
+}
+.photo {
+  transition: opacity 0.7s ease-out;
+}
+.photo[data-wait] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .rise {
+    opacity: 1;
+    translate: none;
+  }
+}
+
 /* Announcement strip: messages run sideways. It stays on screen, with the header right below it. */
 .ann {
   position: sticky;
@@ -217,7 +240,6 @@ body.locked {
 .ann-item {
   padding: 0 2.25rem;
 }
-.ann:hover .ann-track,
 .ann:focus-within .ann-track {
   animation-play-state: paused;
 }
@@ -229,5 +251,132 @@ body.locked {
 @media (prefers-reduced-motion: reduce) {
   .ann-track {
     animation: none;
+  }
+}
+
+/* A photo whose studio wall carries on into the page: its inner edge melts away. */
+.wall-blend {
+  mask-image: linear-gradient(0deg, transparent, #000 18%);
+}
+@media (min-width: 768px) {
+  .wall-blend {
+    mask-image: linear-gradient(90deg, transparent, #000 20%);
+  }
+}
+
+/* Shop by style: strips of equal width, the pointed-at one opens */
+@media (min-width: 768px) {
+  .style-strip {
+    flex: 1 1 0;
+    transition: flex-grow 0.8s var(--ease-cloth);
+  }
+  .style-strip[data-open="true"] {
+    flex-grow: 3.8;
+  }
+  .style-name {
+    transform-origin: 0 100%;
+    transform: translate(1.1em, 0) rotate(-90deg);
+    transition: transform 0.7s var(--ease-cloth);
+  }
+  .style-strip[data-open="true"] .style-name {
+    transform: none;
+  }
+}
+
+
+/* Model slider: the photo is cut into pleats that turn over one after another. */
+.pleat {
+  position: relative;
+  flex: 1 1 0;
+  perspective: 1100px;
+}
+.pleat-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: pleat-turn 0.7s cubic-bezier(0.6, 0.05, 0.25, 1) var(--wait) both;
+}
+.pleat-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.pleat-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(48 14 24 / 0.75), transparent 45%, rgb(48 14 24 / 0.55));
+  opacity: 0;
+  animation: pleat-shade 0.7s ease-in-out var(--wait) both;
+}
+.pleat-back {
+  transform: rotateY(180deg);
+}
+@keyframes pleat-turn {
+  to {
+    transform: rotateY(var(--turn));
+  }
+}
+@keyframes pleat-shade {
+  50% {
+    opacity: 1;
+  }
+}
+/* The dupatta that crosses the opening slider: soft vertical folds that travel with it. */
+.veil {
+  background-color: #6b1f33;
+  background-image: repeating-linear-gradient(97deg, rgb(40 8 18 / 0.75) 0, rgb(160 62 84 / 0.55) 38px, rgb(90 26 43 / 0.2) 62px, rgb(40 8 18 / 0.6) 104px, rgb(140 48 70 / 0.5) 131px, rgb(40 8 18 / 0.75) 170px);
+}
+/* Photo at the top of a listing page settles into place */
+.page-photo {
+  animation: page-photo 1.4s var(--ease-cloth) both;
+}
+@keyframes page-photo {
+  from {
+    scale: 1.08;
+  }
+}
+.look-text {
+  animation: look-text 0.8s var(--ease-cloth) both;
+}
+@keyframes look-text {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -10% 0);
+  }
+}
+.look-bar {
+  animation: look-bar 3s linear both;
+}
+@keyframes look-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* A stitched ring marks each detail on the close-look photo. */
+.look-dot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+}
+.look-dot::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed #fff;
+  border-radius: 50%;
+  background: rgb(66 17 31 / 0.35);
+}
+.look-dot:hover::before {
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* times the slideshow, so it must keep its length if someone presses play */
+  .look-bar {
+    animation-duration: 5s !important;
   }
 }
